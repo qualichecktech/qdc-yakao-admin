@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal | QualiCheck Diagnostic Clinic — YAKAP</title>
+<style>
+  :root {
+    --qdc-teal:        #0a5c6b;
+    --qdc-teal-light:  #0e7a8e;
+    --ph-blue:         #0057A8;
+    --ph-blue-dark:    #003f7d;
+    --ph-yellow:       #FFD100;
+    --ph-yellow-dark:  #e6bc00;
+    --qc-purple:       #6F2DBD;
+    --qc-purple-dark:  #4A0E8F;
+    --primary:         var(--qc-purple);
+    --primary-dark:    var(--qc-purple-dark);
+    --accent:          var(--ph-yellow);
+    --teal:            var(--qdc-teal);
+    --bg:              #f3f6fb;
+    --white:           #ffffff;
+    --text:            #0d1e2e;
+    --text-muted:      #5c7280;
+    --border:          #d4dde8;
+    --shadow-sm:       0 2px 8px rgba(0,87,168,0.08);
+    --shadow-md:       0 8px 32px rgba(0,87,168,0.14);
+    --shadow-lg:       0 20px 60px rgba(0,87,168,0.18);
+    --radius:          16px;
+    --radius-sm:       10px;
+    --transition:      0.3s cubic-bezier(0.4,0,0.2,1);
+    --font:            'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --green:           #16a34a;
+    --green-light:     #dcfce7;
+    --red:             #dc2626;
+    --red-light:       #fee2e2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 3px solid var(--primary);
+    padding: 0 2rem; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 24px rgba(0,87,168,0.08);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--primary); }
+  .nav-logo img { height: 38px; width: 38px; object-fit: contain; }
+  .nav-logo-text { font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: -0.3px; }
+  .nav-logo-sub  { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .admin-badge {
+    background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+    color: white; padding: 5px 14px; border-radius: 100px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .admin-badge::before { content: ''; width: 7px; height: 7px; background: var(--ph-yellow); border-radius: 50%; display: block; }
+  .refresh-btn {
+    padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: white; color: var(--primary); font-size: 13px; font-weight: 600;
+    font-family: var(--font); cursor: pointer; transition: var(--transition);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .refresh-btn:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .refresh-btn.spinning svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { padding: 80px 0 0; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+    padding: 32px 2rem; color: white; position: relative; overflow: hidden;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 80% 50%, rgba(255,209,0,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .page-header-inner { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .page-header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .page-header p  { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+  .header-stats { display: flex; gap: 24px; }
+  .hstat { text-align: center; }
+  .hstat-num   { font-size: 26px; font-weight: 800; color: var(--ph-yellow); line-height: 1; }
+  .hstat-label { font-size: 11px; opacity: 0.7; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ─── SEARCH + FILTER BAR ─── */
+  .toolbar {
+    background: white; border-bottom: 1px solid var(--border);
+    padding: 16px 2rem; position: sticky; top: 64px; z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar-inner { max-width: 1300px; margin: 0 auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .search-wrap {
+    flex: 1; min-width: 220px; position: relative;
+  }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
+  }
+  .search-input {
+    width: 100%; padding: 10px 14px 10px 42px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 14px; font-family: var(--font); background: var(--bg);
+    color: var(--text); transition: var(--transition); outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(111,45,189,0.1); }
+  .filter-select {
+    padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 13px; font-family: var(--font); color: var(--text);
+    background: var(--bg); cursor: pointer; outline: none; transition: var(--transition);
+  }
+  .filter-select:focus { border-color: var(--primary); }
+  .result-count {
+    font-size: 13px; color: var(--text-muted); white-space: nowrap; padding: 0 4px;
+  }
+
+  /* ─── TABLE / LIST ─── */
+  .content-area { max-width: 1300px; margin: 0 auto; padding: 24px 2rem; flex: 1; width: 100%; }
+
+  .table-wrap {
+    background: white; border-radius: var(--radius); border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg); }
+  thead th {
+    padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  thead th:first-child { padding-left: 20px; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(111,45,189,0.03); cursor: pointer; }
+  tbody tr.expanded { background: rgba(111,45,189,0.04); }
+  tbody td { padding: 14px 16px; font-size: 14px; vertical-align: middle; }
+  tbody td:first-child { padding-left: 20px; }
+
+  .ref-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,87,168,0.07); border: 1px solid rgba(0,87,168,0.2);
+    border-radius: 8px; padding: 4px 10px;
+    font-family: 'Courier New', monospace; font-size: 13px; font-weight: 700;
+    color: var(--ph-blue); cursor: pointer; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .ref-chip:hover { background: rgba(0,87,168,0.14); border-color: var(--ph-blue); }
+  .patient-name { font-weight: 600; font-size: 14px; }
+  .patient-sub  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* QDC Status Badge */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .status-badge.registered   { background: var(--green-light); color: var(--green); }
+  .status-badge.unregistered { background: var(--red-light);   color: var(--red); }
+  .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Provider Badge */
+  .provider-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .provider-badge.with    { background: rgba(10,92,107,0.1); color: var(--qdc-teal); }
+  .provider-badge.without { background: rgba(92,114,128,0.1); color: var(--text-muted); }
+  .provider-badge.blank   { background: var(--bg); color: var(--text-muted); font-style: italic; }
+
+  .chevron { display: inline-block; transition: transform 0.25s; font-style: normal; color: var(--text-muted); font-size: 12px; }
+  .expanded .chevron { transform: rotate(90deg); }
+
+  /* ─── EXPANDED RECORD ROW ─── */
+  .detail-row { display: none; }
+  .detail-row.show { display: table-row; }
+  .detail-row td { padding: 0; background: rgba(111,45,189,0.02); }
+  .detail-panel {
+    padding: 24px 28px; border-top: 1px solid rgba(111,45,189,0.12);
+    border-bottom: 1px solid rgba(111,45,189,0.12);
+    display: grid; grid-template-columns: 1fr 1fr 380px; gap: 32px; align-items: start;
+  }
+
+  .info-block h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 14px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+  .info-item {}
+  .info-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #aaa; margin-bottom: 2px; }
+  .info-value { font-size: 13px; font-weight: 600; color: var(--text); word-break: break-word; }
+  .info-value.mono { font-family: 'Courier New', monospace; font-size: 13px; }
+
+  /* ─── ADMIN CONTROLS ─── */
+  .admin-controls {
+    background: white; border: 1px solid rgba(111,45,189,0.15);
+    border-radius: var(--radius-sm); padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .admin-controls h4 {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--primary); margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .admin-controls h4::before { content: ''; width: 3px; height: 14px; background: var(--primary); border-radius: 2px; display: inline-block; }
+
+  /* Provider dropdown */
+  .ctrl-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block; }
+  .ctrl-select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; font-family: var(--font);
+    color: var(--text); background: var(--bg); transition: var(--transition); outline: none;
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235c7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .ctrl-select:focus { border-color: var(--primary); background-color: white; box-shadow: 0 0 0 3px rgba(111,45,189,0.1); }
+
+  /* Toggle switch */
+  .toggle-wrap { display: flex; align-items: center; gap: 12px; }
+  .toggle-label-text { font-size: 13px; font-weight: 600; flex: 1; }
+  .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #e2e8f0; border-radius: 100px; transition: 0.3s;
+  }
+  .slider::before {
+    content: ''; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: white; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    transition: 0.3s; transform: translateX(0);
+  }
+  .switch input:checked + .slider { background: var(--green); }
+  .switch input:checked + .slider::before { transform: translateX(22px); }
+  .toggle-status {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px;
+    letter-spacing: 0.4px;
+  }
+  .toggle-status.on  { background: var(--green-light); color: var(--green); }
+  .toggle-status.off { background: var(--red-light); color: var(--red); }
+
+  /* Date input */
+  .ctrl-input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; font-family: var(--font);
+    color: var(--text); background: var(--bg); transition: var(--transition); outline: none;
+  }
+  .ctrl-input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(111,45,189,0.1); }
+
+  /* Save button */
+  .save-btn {
+    width: 100%; padding: 11px 20px; border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+    color: white; font-size: 13px; font-weight: 700; font-family: var(--font);
+    border: none; cursor: pointer; transition: var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(111,45,189,0.3); }
+  .save-btn:active { transform: translateY(0); }
+  .save-btn.saving { opacity: 0.7; pointer-events: none; }
+  .save-btn.saved  { background: linear-gradient(135deg, var(--green), #15803d); }
+
+  /* ─── EMPTY / LOADING STATE ─── */
+  .empty-state {
+    text-align: center; padding: 64px 24px; color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3    { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p     { font-size: 14px; line-height: 1.6; max-width: 340px; margin: 0 auto; }
+
+  .skeleton-row td { padding: 16px; }
+  .skeleton { height: 14px; border-radius: 8px; background: linear-gradient(90deg, #f0f3f8 25%, #e4e9f0 50%, #f0f3f8 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .skeleton.sm  { width: 80px; height: 12px; }
+  .skeleton.md  { width: 140px; }
+  .skeleton.lg  { width: 200px; }
+  .skeleton.xs  { width: 60px; height: 10px; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--ph-blue-dark); color: white;
+    padding: 14px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; font-family: var(--font);
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    max-width: 340px; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left: 4px solid var(--ph-yellow); }
+  .toast.error   { border-left: 4px solid #e04f5f; }
+
+  /* ─── CONFIG MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 9998;
+    background: rgba(0,31,62,0.72); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: 20px; padding: 36px;
+    max-width: 520px; width: 100%; position: relative;
+    border-top: 5px solid var(--primary);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.2);
+    transform: scale(0.95); transition: transform 0.3s;
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .modal p  { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal-input {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 14px; font-family: var(--font);
+    color: var(--text); outline: none; transition: var(--transition); margin-bottom: 6px;
+  }
+  .modal-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(111,45,189,0.1); }
+  .modal-hint { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .btn-modal-save {
+    padding: 10px 24px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+    color: white; font-size: 14px; font-weight: 700; font-family: var(--font);
+    border: none; cursor: pointer; transition: var(--transition);
+  }
+  .btn-modal-save:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .btn-modal-cancel {
+    padding: 10px 18px; border-radius: 10px;
+    background: var(--bg); color: var(--text-muted);
+    font-size: 14px; font-weight: 600; font-family: var(--font);
+    border: 1.5px solid var(--border); cursor: pointer; transition: var(--transition);
+  }
+  .btn-modal-cancel:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .detail-panel { grid-template-columns: 1fr 1fr; }
+    .admin-controls-col { grid-column: 1/-1; }
+  }
+  @media (max-width: 768px) {
+    .detail-panel { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+    .toolbar-inner { flex-direction: column; align-items: stretch; }
+    .search-wrap { min-width: unset; }
+    .content-area { padding: 16px 1rem; }
+    table { font-size: 13px; }
+    thead th { padding: 10px 10px; }
+    tbody td { padding: 12px 10px; }
+    .ref-chip { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <img src="qc-logo-purple.png" alt="QDC Logo" onerror="this.style.display='none'">
+    <div>
+      <div class="nav-logo-text">QualiCheck Diagnostic Clinic</div>
+      <div class="nav-logo-sub">YAKAP Pre-Registration</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <button class="refresh-btn" id="refreshBtn" onclick="loadRecords()">
+      <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+      Refresh
+    </button>
+    <div class="admin-badge">⚙ Admin Portal</div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="main">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div>
+        <h1>Patient Registration Dashboard</h1>
+        <p>PhilHealth YAKAP Program · View, search and update patient records</p>
+      </div>
+      <div class="header-stats">
+        <div class="hstat"><div class="hstat-num" id="statTotal">—</div><div class="hstat-label">Total</div></div>
+        <div class="hstat"><div class="hstat-num" id="statRegistered">—</div><div class="hstat-label">QDC Registered</div></div>
+        <div class="hstat"><div class="hstat-num" id="statPending">—</div><div class="hstat-label">Pending</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search by name, reference no., PhilHealth ID, contact…" oninput="filterRecords()">
+      </div>
+      <select class="filter-select" id="statusFilter" onchange="filterRecords()">
+        <option value="">All Status</option>
+        <option value="QDC-REGISTERED">QDC Registered</option>
+        <option value="Not Registered">Not Registered</option>
+      </select>
+      <select class="filter-select" id="providerFilter" onchange="filterRecords()">
+        <option value="">All Providers</option>
+        <option value="With Provider">With Provider</option>
+        <option value="No Provider">No Provider</option>
+      </select>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="content-area">
+    <div class="table-wrap">
+      <table id="recordsTable">
+        <thead>
+          <tr>
+            <th>Ref #</th>
+            <th>Patient Name</th>
+            <th>Age / Sex</th>
+            <th>Contact</th>
+            <th>PhilHealth ID</th>
+            <th>Provider</th>
+            <th>Status</th>
+            <th>Admin Reg. Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIG MODAL (shown on first load if no URL is set) -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <h3>⚙️ Connect to Google Sheet</h3>
+    <p>Paste your Google Apps Script Web App URL below. You'll find this under <strong>Deploy → Manage Deployments</strong> in the Apps Script editor.</p>
+    <input class="modal-input" id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="modal-hint">This URL is saved in your browser's local storage and never shared. Make sure the deployment is set to <em>"Execute as: Me"</em> and <em>"Who has access: Anyone"</em>.</div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeConfigModal()">Skip for now</button>
+      <button class="btn-modal-save" onclick="saveApiUrl()">Connect & Load</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIGURATION ──────────────────────────────────────────
+// Paste your Apps Script URL here OR configure it via the modal on first run
+const HARDCODED_URL = ''; // e.g. 'https://script.google.com/macros/s/XXXX/exec'
+const LS_KEY = 'qdc_sheet_api_url';
+
+let SHEET_API_URL = HARDCODED_URL || localStorage.getItem(LS_KEY) || '';
+
+// ─── STATE ──────────────────────────────────────────────────
+let allRecords = [];
+let expandedRow = null;
+
+// ─── INIT ────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (!SHEET_API_URL) {
+    document.getElementById('configModal').classList.add('show');
+  } else {
+    loadRecords();
+  }
+});
+
+// ─── CONFIG MODAL ────────────────────────────────────────────
+function closeConfigModal() {
+  document.getElementById('configModal').classList.remove('show');
+  if (!SHEET_API_URL) renderEmpty('No API URL configured. Click <strong>Refresh</strong> and enter your Google Sheet URL.');
+}
+function saveApiUrl() {
+  const val = document.getElementById('apiUrlInput').value.trim();
+  if (!val || !val.startsWith('https://')) { showToast('Please enter a valid HTTPS URL', 'error'); return; }
+  SHEET_API_URL = val;
+  localStorage.setItem(LS_KEY, val);
+  document.getElementById('configModal').classList.remove('show');
+  loadRecords();
+}
+
+// ─── LOAD RECORDS ────────────────────────────────────────────
+async function loadRecords() {
+  if (!SHEET_API_URL) {
+    document.getElementById('configModal').classList.add('show');
+    return;
+  }
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  renderSkeletons();
+
+  try {
+    const res  = await fetch(`${SHEET_API_URL}?action=list&_=${Date.now()}`);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Failed to load');
+    allRecords = data.records || [];
+    updateStats();
+    filterRecords();
+    showToast(`✅ Loaded ${allRecords.length} record${allRecords.length !== 1 ? 's' : ''}`, 'success');
+  } catch (err) {
+    renderEmpty('Could not load records. Check your API URL or network connection.<br><small style="color:#aaa">' + err.message + '</small>');
+    showToast('⚠️ Load failed: ' + err.message, 'error');
+  } finally {
+    btn.classList.remove('spinning');
+  }
+}
+
+// ─── STATS ───────────────────────────────────────────────────
+function updateStats() {
+  const total      = allRecords.length;
+  const registered = allRecords.filter(r => r.qdcStatus === 'QDC-REGISTERED').length;
+  document.getElementById('statTotal').textContent      = total;
+  document.getElementById('statRegistered').textContent = registered;
+  document.getElementById('statPending').textContent    = total - registered;
+}
+
+// ─── FILTER ──────────────────────────────────────────────────
+function filterRecords() {
+  const q        = document.getElementById('searchInput').value.trim().toLowerCase();
+  const status   = document.getElementById('statusFilter').value;
+  const provider = document.getElementById('providerFilter').value;
+
+  const filtered = allRecords.filter(r => {
+    const fullName = `${r.lastName} ${r.firstName} ${r.middleName || ''}`.toLowerCase();
+    const matchQ   = !q || fullName.includes(q) || r.tracking.toLowerCase().includes(q)
+                       || (r.philhealthId||'').toLowerCase().includes(q)
+                       || (r.contact||'').includes(q);
+    const matchS   = !status   || r.qdcStatus === status;
+    const matchP   = !provider || r.provider  === provider;
+    return matchQ && matchS && matchP;
+  });
+
+  document.getElementById('resultCount').textContent =
+    filtered.length < allRecords.length
+      ? `${filtered.length} of ${allRecords.length} records`
+      : `${allRecords.length} record${allRecords.length !== 1 ? 's' : ''}`;
+
+  renderTable(filtered);
+}
+
+// ─── RENDER TABLE ────────────────────────────────────────────
+function renderTable(records) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  expandedRow = null;
+
+  if (!records.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="9">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <h3>No records found</h3>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+      </td></tr>`;
+    return;
+  }
+
+  records.forEach(r => {
+    // Ref: last 4 chars highlighted
+    const refFull  = r.tracking || '—';
+    const refShort = refFull.length > 4 ? refFull.slice(-4) : refFull;
+    const refPre   = refFull.length > 4 ? refFull.slice(0, -4) : '';
+
+    const fullName = formatName(r);
+    const isReg    = r.qdcStatus === 'QDC-REGISTERED';
+    const provider = r.provider || '';
+
+    const statusBadge = isReg
+      ? `<span class="status-badge registered"><span class="dot"></span>QDC-REGISTERED</span>`
+      : `<span class="status-badge unregistered"><span class="dot"></span>Not Registered</span>`;
+
+    const providerBadge = provider === 'With Provider'
+      ? `<span class="provider-badge with">With Provider</span>`
+      : provider === 'No Provider'
+        ? `<span class="provider-badge without">No Provider</span>`
+        : `<span class="provider-badge blank">—</span>`;
+
+    const mainRow = document.createElement('tr');
+    mainRow.dataset.tracking = r.tracking;
+    mainRow.innerHTML = `
+      <td>
+        <span class="ref-chip" onclick="toggleDetail('${r.tracking}')">
+          <span style="opacity:0.5;font-size:11px">${refPre}</span><strong>${refShort}</strong>
+        </span>
+      </td>
+      <td onclick="toggleDetail('${r.tracking}')">
+        <div class="patient-name">${fullName}</div>
+        <div class="patient-sub">${r.email || ''}</div>
+      </td>
+      <td onclick="toggleDetail('${r.tracking}')">${r.age || '—'} / ${r.sex || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')">${r.contact || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${r.philhealthId || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')">${providerBadge}</td>
+      <td onclick="toggleDetail('${r.tracking}')">${statusBadge}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-size:12px;color:var(--text-muted)">${r.adminRegDate || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="width:28px;text-align:center">
+        <span class="chevron" id="chev-${r.tracking}">›</span>
+      </td>`;
+
+    const detailRow = document.createElement('tr');
+    detailRow.className = 'detail-row';
+    detailRow.id = `detail-${r.tracking}`;
+    detailRow.innerHTML = `
+      <td colspan="9">
+        <div class="detail-panel">
+          <!-- Personal Info -->
+          <div class="info-block">
+            <h4>Personal Information</h4>
+            <div class="info-grid">
+              <div class="info-item"><div class="info-label">Full Name</div><div class="info-value">${fullName}</div></div>
+              <div class="info-item"><div class="info-label">Sex</div><div class="info-value">${r.sex || '—'}</div></div>
+              <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-value">${formatDate(r.birthdate)}</div></div>
+              <div class="info-item"><div class="info-label">Age</div><div class="info-value">${r.age || '—'}</div></div>
+              <div class="info-item"><div class="info-label">Contact</div><div class="info-value">${r.contact || '—'}</div></div>
+              <div class="info-item"><div class="info-label">Email</div><div class="info-value" style="font-size:12px">${r.email || '—'}</div></div>
+              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Address</div><div class="info-value">${r.address || '—'}</div></div>
+            </div>
+          </div>
+          <!-- Registration Info -->
+          <div class="info-block">
+            <h4>Registration Details</h4>
+            <div class="info-grid">
+              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Tracking #</div><div class="info-value mono">${r.tracking || '—'}</div></div>
+              <div class="info-item" style="grid-column:1/-1"><div class="info-label">PhilHealth ID</div><div class="info-value mono">${r.philhealthId || '—'}</div></div>
+              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Pre-Registration Date</div><div class="info-value">${r.dateRegistered || '—'}</div></div>
+              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Submitted At</div><div class="info-value" style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</div></div>
+            </div>
+          </div>
+          <!-- Admin Controls -->
+          <div class="info-block admin-controls-col">
+            <div class="admin-controls">
+              <h4>Admin Controls</h4>
+              <!-- 1. Provider Dropdown -->
+              <div>
+                <label class="ctrl-label">Provider Status</label>
+                <select class="ctrl-select" id="prov-${r.tracking}">
+                  <option value="">— Select —</option>
+                  <option value="With Provider" ${r.provider === 'With Provider' ? 'selected' : ''}>With Provider</option>
+                  <option value="No Provider"   ${r.provider === 'No Provider'   ? 'selected' : ''}>No Provider</option>
+                </select>
+              </div>
+              <!-- 2. Registration Toggle -->
+              <div>
+                <label class="ctrl-label">QDC Registration</label>
+                <div class="toggle-wrap">
+                  <span class="toggle-label-text">Status</span>
+                  <label class="switch">
+                    <input type="checkbox" id="tog-${r.tracking}" ${isReg ? 'checked' : ''}
+                           onchange="updateToggleLabel('${r.tracking}')">
+                    <span class="slider"></span>
+                  </label>
+                  <span class="toggle-status ${isReg ? 'on' : 'off'}" id="togLabel-${r.tracking}">
+                    ${isReg ? 'QDC-REGISTERED' : 'Not Registered'}
+                  </span>
+                </div>
+              </div>
+              <!-- 3. Admin Registration Date -->
+              <div>
+                <label class="ctrl-label">Date of Registration (Admin)</label>
+                <input class="ctrl-input" type="date" id="adate-${r.tracking}" value="${r.adminRegDate || ''}">
+              </div>
+              <!-- Save -->
+              <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
+                💾 Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </td>`;
+
+    tbody.appendChild(mainRow);
+    tbody.appendChild(detailRow);
+  });
+}
+
+// ─── TOGGLE DETAIL ───────────────────────────────────────────
+function toggleDetail(tracking) {
+  const detailEl = document.getElementById(`detail-${tracking}`);
+  const chevEl   = document.getElementById(`chev-${tracking}`);
+  const mainRow  = detailEl.previousElementSibling;
+
+  // Close previous
+  if (expandedRow && expandedRow !== tracking) {
+    const prev = document.getElementById(`detail-${expandedRow}`);
+    const prevChev = document.getElementById(`chev-${expandedRow}`);
+    const prevMain = prev ? prev.previousElementSibling : null;
+    if (prev) prev.classList.remove('show');
+    if (prevChev) prevChev.style.transform = '';
+    if (prevMain) prevMain.classList.remove('expanded');
+    expandedRow = null;
+  }
+
+  if (detailEl.classList.contains('show')) {
+    detailEl.classList.remove('show');
+    chevEl.style.transform = '';
+    mainRow.classList.remove('expanded');
+    expandedRow = null;
+  } else {
+    detailEl.classList.add('show');
+    chevEl.style.transform = 'rotate(90deg)';
+    mainRow.classList.add('expanded');
+    expandedRow = tracking;
+    // Scroll into view
+    setTimeout(() => detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  }
+}
+
+// ─── TOGGLE LABEL ────────────────────────────────────────────
+function updateToggleLabel(tracking) {
+  const checked = document.getElementById(`tog-${tracking}`).checked;
+  const label   = document.getElementById(`togLabel-${tracking}`);
+  label.textContent = checked ? 'QDC-REGISTERED' : 'Not Registered';
+  label.className   = `toggle-status ${checked ? 'on' : 'off'}`;
+}
+
+// ─── SAVE RECORD ─────────────────────────────────────────────
+async function saveRecord(tracking, rowNum) {
+  if (!SHEET_API_URL) { showToast('No API URL configured', 'error'); return; }
+
+  const provider  = document.getElementById(`prov-${tracking}`).value;
+  const checked   = document.getElementById(`tog-${tracking}`).checked;
+  const qdcStatus = checked ? 'QDC-REGISTERED' : 'Not Registered';
+  const adminDate = document.getElementById(`adate-${tracking}`).value;
+
+  const btn = document.getElementById(`savebtn-${tracking}`);
+  btn.classList.add('saving');
+  btn.textContent = '⏳ Saving…';
+
+  try {
+    const url = `${SHEET_API_URL}?action=update&row=${rowNum}`
+      + `&provider=${encodeURIComponent(provider)}`
+      + `&qdcStatus=${encodeURIComponent(qdcStatus)}`
+      + `&adminDate=${encodeURIComponent(adminDate)}`;
+
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Save failed');
+
+    // Update local cache
+    const rec = allRecords.find(r => r.tracking === tracking);
+    if (rec) { rec.provider = provider; rec.qdcStatus = qdcStatus; rec.adminRegDate = adminDate; }
+    updateStats();
+
+    btn.classList.remove('saving');
+    btn.classList.add('saved');
+    btn.textContent = '✅ Saved!';
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.innerHTML = '💾 Save Changes';
+    }, 2500);
+
+    showToast('✅ Record updated successfully', 'success');
+  } catch (err) {
+    btn.classList.remove('saving');
+    btn.innerHTML = '💾 Save Changes';
+    showToast('⚠️ Save failed: ' + err.message, 'error');
+  }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function formatName(r) {
+  let n = `${r.lastName || ''}, ${r.firstName || ''}`;
+  if (r.middleName) n += ` ${r.middleName}`;
+  if (r.suffix)     n += ` ${r.suffix}`;
+  return n.trim() || '—';
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }); }
+  catch { return d; }
+}
+
+function renderSkeletons() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = Array.from({length: 6}, () => `
+    <tr class="skeleton-row">
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton lg"></div><div class="skeleton xs" style="margin-top:5px"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton md"></div></td>
+      <td><div class="skeleton md"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td></td>
+    </tr>`).join('');
+  document.getElementById('resultCount').textContent = '';
+}
+
+function renderEmpty(msg) {
+  document.getElementById('tableBody').innerHTML = `
+    <tr><td colspan="9">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <h3>No Data</h3>
+        <p>${msg}</p>
+        <button class="refresh-btn" style="margin:16px auto 0;display:inline-flex" onclick="document.getElementById('configModal').classList.add('show')">
+          ⚙ Configure API URL
+        </button>
+      </div>
+    </td></tr>`;
+}
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = `toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+}
+</script>
+</body>
+</html>
