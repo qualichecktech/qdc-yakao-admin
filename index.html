@@ -489,82 +489,113 @@
 
     .detail-row td {
       padding: 0;
-      background: #f7f5ff;
+      background: #eef0f5;
     }
 
     .detail-panel {
       padding: 20px 24px;
       border-top: 2px solid rgba(111, 45, 189, 0.15);
       display: grid;
-      grid-template-columns: 1fr 1fr 340px;
+      grid-template-columns: 1fr 340px;
       gap: 16px;
       align-items: start;
     }
 
-    .info-block {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+    /* Compact info tables area */
+    .info-tables-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .info-block h4 {
+    .info-block {
+      border: 1.5px solid #c8d3e0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      /* no background here — rows set their own */
+    }
+
+    .info-block-header {
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
       color: var(--primary);
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      background: rgb(255, 255, 255) 100%;
+      border-bottom: 1.5px solid #c8d3e0;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
-    .info-block h4::before {
+    .info-block-header::before {
       content: '';
       display: inline-block;
       width: 3px;
-      height: 11px;
+      height: 12px;
       background: var(--primary);
       border-radius: 2px;
       flex-shrink: 0;
     }
 
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 20px;
+    /* ── Info table: alternating stripes across FULL row width ── */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
     }
 
-    .info-item {}
+    /* Stripe the TR — both TDs inherit via background:inherit */
+    .info-table tr:nth-child(odd)  { background: #ffffff; }
+    .info-table tr:nth-child(even) { background: #ffffff; }
 
-    .info-label {
-      font-size: 9px;
+    .info-table tr { border-bottom: 1px solid #d6dce6; }
+    .info-table tr:last-child { border-bottom: none; }
+
+    /* Both cells MUST inherit the row stripe — no override */
+    .info-table td {
+      padding: 7px 12px;
+      font-size: 13px;
+      vertical-align: middle;
+      background: inherit !important;
+    }
+
+    /* Label column */
+    .info-table td:first-child {
+      width: 150px;
+      min-width: 130px;
+      max-width: 150px;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: #b0bcc8;
-      margin-bottom: 3px;
-      font-weight: 700;
+      color: #6b7f96;
+      border-right: 1px solid #d6dce6;
+      padding-right: 10px;
     }
 
-    .info-value {
+    /* Value column — normal weight, not bold */
+    .info-table td:last-child {
       font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
+      font-weight: 400;
+      color: #0d1e2e;
       word-break: break-word;
-      line-height: 1.4;
+      padding-left: 14px;
     }
 
     .info-value.mono {
       font-family: 'Courier New', monospace;
-      font-size: 12px;
-      background: #f0f4ff;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #eef2ff;
       color: var(--ph-blue);
-      padding: 2px 6px;
-      border-radius: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #c7d4f0;
       display: inline-block;
+      letter-spacing: 0.3px;
     }
 
     /* ─── ADMIN CONTROLS ─── */
@@ -992,11 +1023,7 @@
     /* ─── RESPONSIVE ─── */
     @media (max-width: 1024px) {
       .detail-panel {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .admin-controls-col {
-        grid-column: 1/-1;
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1103,14 +1130,14 @@
             </svg>
           </span>
           <input class="search-input" id="searchInput" type="text"
-            placeholder="Search by name, reference no., PhilHealth ID, contact…" oninput="filterRecords()">
+            placeholder="Search name, Ref # digits (e.g. 8308), PhilHealth ID…">
         </div>
-        <select class="filter-select" id="statusFilter" onchange="filterRecords()">
+        <select class="filter-select" id="statusFilter">
           <option value="">All Status</option>
           <option value="QDC-REGISTERED">QDC Registered</option>
           <option value="Not Registered">Not Registered</option>
         </select>
-        <select class="filter-select" id="providerFilter" onchange="filterRecords()">
+        <select class="filter-select" id="providerFilter">
           <option value="">All Providers</option>
           <option value="With Provider">With Provider</option>
           <option value="No Provider">No Provider</option>
@@ -1128,7 +1155,6 @@
               <th>Ref #</th>
               <th>Patient Name</th>
               <th>Age / Sex</th>
-              <th>Contact</th>
               <th>PhilHealth ID</th>
               <th>Provider</th>
               <th>Status</th>
@@ -1175,6 +1201,14 @@
 
     // ─── INIT ────────────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {
+      let _st = null;
+      document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(_st);
+        _st = setTimeout(filterRecords, 60);
+      });
+      document.getElementById('statusFilter').addEventListener('change', filterRecords);
+      document.getElementById('providerFilter').addEventListener('change', filterRecords);
+
       if (!SHEET_API_URL) {
         document.getElementById('configModal').classList.add('show');
       } else {
@@ -1232,20 +1266,38 @@
     }
 
     // ─── FILTER ──────────────────────────────────────────────────
+    // String() wraps every field — safe even when data is a number (e.g. contact: 9296251915)
     function filterRecords() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const status = document.getElementById('statusFilter').value;
+      const q        = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const status   = document.getElementById('statusFilter').value;
       const provider = document.getElementById('providerFilter').value;
 
-      const filtered = allRecords.filter(r => {
-        const fullName = `${r.lastName} ${r.firstName} ${r.middleName || ''}`.toLowerCase();
-        const matchQ = !q || fullName.includes(q) || r.tracking.toLowerCase().includes(q)
-          || (r.philhealthId || '').toLowerCase().includes(q)
-          || (r.contact || '').includes(q);
-        const matchS = !status || r.qdcStatus === status;
-        const matchP = !provider || r.provider === provider;
-        return matchQ && matchS && matchP;
-      });
+      let pool = allRecords;
+      if (status)   pool = pool.filter(r => r.qdcStatus === status);
+      if (provider) pool = pool.filter(r => r.provider  === provider);
+
+      const filtered = q ? pool.filter(r => {
+        // Always convert to String first — contact comes back as a number from the sheet
+        const s = v => String(v == null ? '' : v).toLowerCase();
+        const track    = s(r.tracking);
+        const trackRaw = track.replace(/-/g, '');   // "qc-2026-728308" → "qc2026728308"
+        const first    = s(r.firstName);
+        const last     = s(r.lastName);
+        const mid      = s(r.middleName);
+        const ph       = s(r.philhealthId);
+        const contact  = s(r.contact);
+        const full1    = (last  + ' ' + first + ' ' + mid).trim();
+        const full2    = (first + ' ' + last  + ' ' + mid).trim();
+        return track.includes(q)
+            || trackRaw.includes(q)
+            || full1.includes(q)
+            || full2.includes(q)
+            || first.includes(q)
+            || last.includes(q)
+            || mid.includes(q)
+            || ph.includes(q)
+            || contact.includes(q);
+      }) : pool;
 
       document.getElementById('resultCount').textContent =
         filtered.length < allRecords.length
@@ -1263,7 +1315,7 @@
 
       if (!records.length) {
         tbody.innerHTML = `
-      <tr><td colspan="9">
+      <tr><td colspan="8">
         <div class="empty-state">
           <div class="icon">🔍</div>
           <h3>No records found</h3>
@@ -1306,7 +1358,6 @@
         <div class="patient-sub">${r.email || ''}</div>
       </td>
       <td onclick="toggleDetail('${r.tracking}')">${r.age || '—'} / ${r.sex || '—'}</td>
-      <td onclick="toggleDetail('${r.tracking}')">${r.contact || '—'}</td>
       <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${r.philhealthId || '—'}</td>
       <td onclick="toggleDetail('${r.tracking}')">${providerBadge}</td>
       <td onclick="toggleDetail('${r.tracking}')">${statusBadge}</td>
@@ -1319,69 +1370,68 @@
         detailRow.className = 'detail-row';
         detailRow.id = `detail-${r.tracking}`;
         detailRow.innerHTML = `
-      <td colspan="9">
+      <td colspan="8">
         <div class="detail-panel">
-          <!-- Personal Info -->
-          <div class="info-block">
-            <h4>Personal Information</h4>
-            <div class="info-grid">
-              <div class="info-item"><div class="info-label">Full Name</div><div class="info-value">${fullName}</div></div>
-              <div class="info-item"><div class="info-label">Sex</div><div class="info-value">${r.sex || '—'}</div></div>
-              <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-value">${formatDate(r.birthdate)}</div></div>
-              <div class="info-item"><div class="info-label">Age</div><div class="info-value">${r.age || '—'}</div></div>
-              <div class="info-item"><div class="info-label">Contact</div><div class="info-value">${r.contact || '—'}</div></div>
-              <div class="info-item"><div class="info-label">Email</div><div class="info-value" style="font-size:12px">${r.email || '—'}</div></div>
-              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Address</div><div class="info-value">${r.address || '—'}</div></div>
+          <!-- Left: Personal + Registration as compact tables -->
+          <div class="info-tables-col">
+            <div class="info-block">
+              <div class="info-block-header">Personal Information</div>
+              <table class="info-table">
+                <tr><td>Full Name</td><td>${fullName}</td></tr>
+                <tr><td>Sex</td><td>${r.sex || '—'}</td></tr>
+                <tr><td>Date of Birth</td><td>${formatDate(r.birthdate)}</td></tr>
+                <tr><td>Age</td><td>${r.age || '—'}</td></tr>
+                <tr><td>Contact</td><td>${r.contact || '—'}</td></tr>
+                <tr><td>Email</td><td style="font-size:12px">${r.email || '—'}</td></tr>
+                <tr><td>Address</td><td>${r.address || '—'}</td></tr>
+              </table>
+            </div>
+            <div class="info-block">
+              <div class="info-block-header">Registration Details</div>
+              <table class="info-table">
+                <tr><td>Tracking #</td><td><span class="info-value mono">${r.tracking || '—'}</span></td></tr>
+                <tr><td>PhilHealth ID</td><td><span class="info-value mono">${r.philhealthId || '—'}</span></td></tr>
+                <tr><td>Pre-Reg. Date</td><td>${r.dateRegistered || '—'}</td></tr>
+                <tr><td>Submitted At</td><td style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</td></tr>
+              </table>
             </div>
           </div>
-          <!-- Registration Info -->
-          <div class="info-block">
-            <h4>Registration Details</h4>
-            <div class="info-grid">
-              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Tracking #</div><div class="info-value mono">${r.tracking || '—'}</div></div>
-              <div class="info-item" style="grid-column:1/-1"><div class="info-label">PhilHealth ID</div><div class="info-value mono">${r.philhealthId || '—'}</div></div>
-              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Pre-Registration Date</div><div class="info-value">${r.dateRegistered || '—'}</div></div>
-              <div class="info-item" style="grid-column:1/-1"><div class="info-label">Submitted At</div><div class="info-value" style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</div></div>
+          <!-- Right: Admin Controls -->
+          <div class="admin-controls">
+            <h4>Admin Controls</h4>
+            <!-- 1. Provider Dropdown -->
+            <div>
+              <label class="ctrl-label">Provider Status</label>
+              <select class="ctrl-select" id="prov-${r.tracking}">
+                <option value="">— Select —</option>
+                <option value="With Provider" ${r.provider === 'With Provider' ? 'selected' : ''}>With Provider</option>
+                <option value="No Provider"   ${r.provider === 'No Provider' ? 'selected' : ''}>No Provider</option>
+              </select>
             </div>
-          </div>
-          <!-- Admin Controls -->
-          <div class="info-block admin-controls-col">
-            <div class="admin-controls">
-              <h4>Admin Controls</h4>
-              <!-- 1. Provider Dropdown -->
-              <div>
-                <label class="ctrl-label">Provider Status</label>
-                <select class="ctrl-select" id="prov-${r.tracking}">
-                  <option value="">— Select —</option>
-                  <option value="With Provider" ${r.provider === 'With Provider' ? 'selected' : ''}>With Provider</option>
-                  <option value="No Provider"   ${r.provider === 'No Provider' ? 'selected' : ''}>No Provider</option>
-                </select>
+            <!-- 2. Registration Toggle -->
+            <div>
+              <label class="ctrl-label">QDC Registration</label>
+              <div class="toggle-wrap">
+                <span class="toggle-label-text">Status</span>
+                <label class="switch">
+                  <input type="checkbox" id="tog-${r.tracking}" ${isReg ? 'checked' : ''}
+                         onchange="updateToggleLabel('${r.tracking}')">
+                  <span class="slider"></span>
+                </label>
+                <span class="toggle-status ${isReg ? 'on' : 'off'}" id="togLabel-${r.tracking}">
+                  ${isReg ? 'QDC-REGISTERED' : 'Not Registered'}
+                </span>
               </div>
-              <!-- 2. Registration Toggle -->
-              <div>
-                <label class="ctrl-label">QDC Registration</label>
-                <div class="toggle-wrap">
-                  <span class="toggle-label-text">Status</span>
-                  <label class="switch">
-                    <input type="checkbox" id="tog-${r.tracking}" ${isReg ? 'checked' : ''}
-                           onchange="updateToggleLabel('${r.tracking}')">
-                    <span class="slider"></span>
-                  </label>
-                  <span class="toggle-status ${isReg ? 'on' : 'off'}" id="togLabel-${r.tracking}">
-                    ${isReg ? 'QDC-REGISTERED' : 'Not Registered'}
-                  </span>
-                </div>
-              </div>
-              <!-- 3. Admin Registration Date -->
-              <div>
-                <label class="ctrl-label">Date of Registration (Admin)</label>
-                <input class="ctrl-input" type="date" id="adate-${r.tracking}" value="${r.adminRegDate || ''}">
-              </div>
-              <!-- Save -->
-              <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
-                💾 Save Changes
-              </button>
             </div>
+            <!-- 3. Admin Registration Date -->
+            <div>
+              <label class="ctrl-label">Date of Registration (Admin)</label>
+              <input class="ctrl-input" type="date" id="adate-${r.tracking}" value="${r.adminRegDate || ''}">
+            </div>
+            <!-- Save -->
+            <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
+              💾 Save Changes
+            </button>
           </div>
         </div>
       </td>`;
@@ -1468,6 +1518,9 @@
         }, 2500);
 
         showToast('✅ Record updated successfully', 'success');
+
+        // Auto-reload to reflect latest data from the sheet
+        setTimeout(() => loadRecords(), 800);
       } catch (err) {
         btn.classList.remove('saving');
         btn.innerHTML = '💾 Save Changes';
@@ -1508,7 +1561,7 @@
 
     function renderEmpty(msg) {
       document.getElementById('tableBody').innerHTML = `
-    <tr><td colspan="9">
+    <tr><td colspan="8">
       <div class="empty-state">
         <div class="icon">📋</div>
         <h3>No Data</h3>
