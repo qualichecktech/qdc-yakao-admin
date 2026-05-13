@@ -1492,7 +1492,7 @@
 
       const btn = document.getElementById(`savebtn-${tracking}`);
       btn.classList.add('saving');
-      btn.textContent = '⏳ Saving…';
+      btn.textContent = 'Saving…';
 
       try {
         const url = `${SHEET_API_URL}?action=update&secret=QDC-YAKAP-2026&row=${rowNum}`
@@ -1514,7 +1514,7 @@
         btn.textContent = '✅ Saved!';
         setTimeout(() => {
           btn.classList.remove('saved');
-          btn.innerHTML = '💾 Save Changes';
+          btn.innerHTML = 'Save Changes';
         }, 2500);
 
         showToast('✅ Record updated successfully', 'success');
@@ -1523,7 +1523,7 @@
         setTimeout(() => loadRecords(), 800);
       } catch (err) {
         btn.classList.remove('saving');
-        btn.innerHTML = '💾 Save Changes';
+        btn.innerHTML = 'Save Changes';
         showToast('⚠️ Save failed: ' + err.message, 'error');
       }
     }
