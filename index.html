@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Portal | QualiCheck Diagnostic Clinic — YAKAP</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <style>
     :root {
       --qdc-teal: #0a5c6b;
@@ -498,7 +499,7 @@
       display: grid;
       grid-template-columns: 1fr 340px;
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
     /* Compact info tables area */
@@ -607,6 +608,8 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      align-self: stretch;
+      justify-content: space-between;
     }
 
     .admin-controls h4 {
@@ -671,13 +674,14 @@
     .toggle-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .toggle-label-text {
       font-size: 13px;
       font-weight: 600;
-      flex: 1;
+      width: 42px;
+      flex-shrink: 0;
     }
 
     .switch {
@@ -724,12 +728,18 @@
       transform: translateX(22px);
     }
 
+    /* Fixed-width badge so the switch NEVER moves */
     .toggle-status {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 0;
       border-radius: 100px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      width: 116px;
+      text-align: center;
+      display: inline-block;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .toggle-status.on {
@@ -742,24 +752,196 @@
       color: var(--red);
     }
 
-    /* Date input */
-    .ctrl-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-family: var(--font);
-      color: var(--text);
-      background: var(--bg);
-      transition: var(--transition);
-      outline: none;
+    /* Locked date display (replaces calendar entirely) */
+    .cal-date-locked {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, #e8f5e9, #f4fbf4);
+      border: 1.5px solid #b7dfc0;
+      border-radius: 10px;
+      color: var(--green);
     }
 
-    .ctrl-input:focus {
-      border-color: var(--primary);
-      background: white;
-      box-shadow: 0 0 0 3px rgba(111, 45, 189, 0.1);
+    .cal-date-locked svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .cal-date-locked-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #166534;
+      line-height: 1.3;
+    }
+
+    .cal-date-locked-sub {
+      font-size: 10px;
+      color: #4ade80;
+      font-weight: 600;
+      margin-top: 1px;
+      letter-spacing: 0.2px;
+      color: #16a34a;
+      opacity: 0.75;
+    }
+
+    .locked-pill {
+      margin-left: auto;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Placeholder shown when toggle is off */
+    .cal-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.4;
+      background: var(--bg);
+    }
+
+    /* ─── CUSTOM INLINE CALENDAR ─── */
+    .cal-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      user-select: none;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    /* Calendar header: month/year nav */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 8px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-nav {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      padding: 0;
+    }
+
+    .cal-nav:hover {
+      background: rgba(111, 45, 189, 0.1);
+      color: var(--primary);
+    }
+
+    .cal-month-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    /* Day-of-week row */
+    .cal-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 8px 2px;
+    }
+
+    .cal-dow span {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding: 3px 0;
+    }
+
+    /* Days grid */
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 2px 8px 10px;
+      gap: 1px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      color: var(--text);
+      font-weight: 500;
+      border: none;
+      background: transparent;
+    }
+
+    .cal-day:hover:not(.empty):not(.selected) {
+      background: rgba(111, 45, 189, 0.1);
+      color: var(--primary);
+    }
+
+    .cal-day.other-month {
+      color: #c0cdd8;
+    }
+
+    .cal-day.today:not(.selected) {
+      color: var(--primary);
+      font-weight: 800;
+      position: relative;
+    }
+
+    .cal-day.today:not(.selected)::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(111, 45, 189, 0.35);
+    }
+
+    .cal-day.empty {
+      pointer-events: none;
+    }
+
+    /* Hidden value store */
+    .cal-hidden {
+      display: none;
     }
 
     /* Save button */
@@ -767,7 +949,7 @@
       width: 100%;
       padding: 11px 20px;
       border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+      background: green;
       color: white;
       font-size: 13px;
       font-weight: 700;
@@ -783,7 +965,7 @@
 
     .save-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(111, 45, 189, 0.3);
+      box-shadow: 0 6px 20px rgba(0, 128, 0, 0.13);
     }
 
     .save-btn:active {
@@ -797,6 +979,16 @@
 
     .save-btn.saved {
       background: linear-gradient(135deg, var(--green), #15803d);
+    }
+
+    .philhealth-copy:hover {
+      background: #dce8ff;
+      border-color: var(--ph-blue);
+      box-shadow: 0 0 0 2px rgba(0,87,168,0.12);
+    }
+
+    .philhealth-copy:active {
+      transform: scale(0.97);
     }
 
     /* ─── EMPTY / LOADING STATE ─── */
@@ -1025,44 +1217,75 @@
       .detail-panel {
         grid-template-columns: 1fr;
       }
+      .admin-controls {
+        justify-content: flex-start;
+      }
     }
 
     @media (max-width: 768px) {
+      nav {
+        padding: 0 1rem;
+      }
+      .nav-logo-text { font-size: 13px; }
+      .nav-logo-sub { display: none; }
+
       .detail-panel {
         grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 12px;
       }
-
-      .header-stats {
-        display: none;
+      .admin-controls {
+        justify-content: flex-start;
       }
-
+      .header-stats { display: none; }
       .toolbar-inner {
         flex-direction: column;
         align-items: stretch;
       }
-
-      .search-wrap {
-        min-width: unset;
+      .search-wrap { min-width: unset; }
+      .content-area { padding: 12px 0.75rem; }
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
       }
+      table { font-size: 13px; min-width: 560px; }
+      thead th { padding: 10px; }
+      tbody td { padding: 12px 10px; }
+      .ref-chip { font-size: 11px; }
+    }
 
-      .content-area {
-        padding: 16px 1rem;
+    @media (max-width: 480px) {
+      .page-header { padding: 18px 1rem; }
+      .page-header h1 { font-size: 17px; }
+      .page-header p { font-size: 12px; }
+      .toolbar { padding: 10px 0.75rem; }
+      .filter-select { font-size: 12px; padding: 8px 10px; }
+      .info-table td:first-child { min-width: 95px; width: 105px; max-width: 115px; font-size: 9px; }
+      .info-table td:last-child { font-size: 12px; }
+      .detail-panel { padding: 12px 10px; }
+      .admin-controls { padding: 14px; }
+      .save-btn { padding: 13px 16px; font-size: 14px; }
+      .toast { left: 12px; right: 12px; bottom: 16px; font-size: 13px; padding: 12px 16px; }
+      .toggle-status { width: 96px; font-size: 10px; }
+    }
+
+    /* Touch: prevent iOS text-size zoom on input focus, enlarge tap targets */
+    @media (hover: none) and (pointer: coarse) {
+      .ctrl-select, .ctrl-input, .search-input, .filter-select { font-size: 16px; }
+      .save-btn { padding: 14px 20px; font-size: 15px; }
+      .ref-chip, .philhealth-copy { padding: 6px 12px; }
+    }
+
+    /* Safe area for notched / home-indicator phones */
+    @supports (padding: max(0px)) {
+      .toast {
+        bottom: max(24px, env(safe-area-inset-bottom, 24px));
+        right: max(24px, env(safe-area-inset-right, 24px));
       }
-
-      table {
-        font-size: 13px;
-      }
-
-      thead th {
-        padding: 10px 10px;
-      }
-
-      tbody td {
-        padding: 12px 10px;
-      }
-
-      .ref-chip {
-        font-size: 11px;
+      nav {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
       }
     }
   </style>
@@ -1130,7 +1353,7 @@
             </svg>
           </span>
           <input class="search-input" id="searchInput" type="text"
-            placeholder="Search name, Ref # digits (e.g. 8308), PhilHealth ID…">
+            placeholder="Search">
         </div>
         <select class="filter-select" id="statusFilter">
           <option value="">All Status</option>
@@ -1384,14 +1607,14 @@
                 <tr><td>Contact</td><td>${r.contact || '—'}</td></tr>
                 <tr><td>Email</td><td style="font-size:12px">${r.email || '—'}</td></tr>
                 <tr><td>Address</td><td>${r.address || '—'}</td></tr>
+                <tr><td>Company</td><td>${r.company || '—'}</td></tr>
               </table>
             </div>
             <div class="info-block">
               <div class="info-block-header">Registration Details</div>
               <table class="info-table">
                 <tr><td>Tracking #</td><td><span class="info-value mono">${r.tracking || '—'}</span></td></tr>
-                <tr><td>PhilHealth ID</td><td><span class="info-value mono">${r.philhealthId || '—'}</span></td></tr>
-                <tr><td>Pre-Reg. Date</td><td>${r.dateRegistered || '—'}</td></tr>
+                <tr><td>PhilHealth ID</td><td><span class="info-value mono philhealth-copy" title="Click to copy" onclick="copyPhilHealth(this, '${(r.philhealthId || '').replace(/'/g, "\\'")}')" style="cursor:pointer;">${r.philhealthId || '—'}</span></td></tr>
                 <tr><td>Submitted At</td><td style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</td></tr>
               </table>
             </div>
@@ -1403,7 +1626,7 @@
             <div>
               <label class="ctrl-label">Provider Status</label>
               <select class="ctrl-select" id="prov-${r.tracking}">
-                <option value="">— Select —</option>
+                <option value="" ${!r.provider ? 'selected' : ''}>— Select —</option>
                 <option value="With Provider" ${r.provider === 'With Provider' ? 'selected' : ''}>With Provider</option>
                 <option value="No Provider"   ${r.provider === 'No Provider' ? 'selected' : ''}>No Provider</option>
               </select>
@@ -1424,13 +1647,45 @@
               </div>
             </div>
             <!-- 3. Admin Registration Date -->
-            <div>
+            <div id="cal-section-${r.tracking}">
               <label class="ctrl-label">Date of Registration (Admin)</label>
-              <input class="ctrl-input" type="date" id="adate-${r.tracking}" value="${r.adminRegDate || ''}">
+              ${r.adminRegDate
+                ? /* ── LOCKED: sheet already has a date, just show it ── */ `
+              <div class="cal-date-locked">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div>
+                  <div class="cal-date-locked-val">${formatAdminDate(r.adminRegDate)}</div>
+                  <div class="cal-date-locked-sub">Set from Google Sheets · Locked</div>
+                </div>
+                <span class="locked-pill">LOCKED</span>
+              </div>
+              <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="${r.adminRegDate}">`
+                : /* ── UNLOCKED: show calendar only when toggle is ON ── */ `
+              <div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Enable <strong>QDC Registration</strong> above to set a date</span>
+              </div>
+              <div id="calwrap-${r.tracking}" class="cal-wrap" style="${isReg ? '' : 'display:none'}">
+                <div class="cal-header">
+                  <button class="cal-nav" type="button" data-tracking="${r.tracking}" data-dir="-1" onclick="calNav(this.dataset.tracking, parseInt(this.dataset.dir))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <span class="cal-month-label" id="cal-lbl-${r.tracking}"></span>
+                  <button class="cal-nav" type="button" data-tracking="${r.tracking}" data-dir="1" onclick="calNav(this.dataset.tracking, parseInt(this.dataset.dir))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+                <div class="cal-dow">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="cal-days" id="cal-days-${r.tracking}"></div>
+              </div>
+              <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="">`
+              }
             </div>
             <!-- Save -->
             <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
-              💾 Save Changes
+              Save Changes
             </button>
           </div>
         </div>
@@ -1438,6 +1693,10 @@
 
         tbody.appendChild(mainRow);
         tbody.appendChild(detailRow);
+        // Init inline calendar only for unlocked records that are already QDC-REGISTERED
+        if (!r.adminRegDate && isReg) {
+          initCalendar(r.tracking, '');
+        }
       });
     }
 
@@ -1479,6 +1738,26 @@
       const label = document.getElementById(`togLabel-${tracking}`);
       label.textContent = checked ? 'QDC-REGISTERED' : 'Not Registered';
       label.className = `toggle-status ${checked ? 'on' : 'off'}`;
+
+      // Show/hide calendar (only applies when no locked admin date from sheets)
+      const calWrap      = document.getElementById(`calwrap-${tracking}`);
+      const placeholder  = document.getElementById(`cal-placeholder-${tracking}`);
+      if (!calWrap) return; // locked records — nothing to toggle
+
+      if (checked) {
+        placeholder && (placeholder.style.display = 'none');
+        calWrap.style.display = '';
+        // Init calendar if not yet initialised
+        if (!calState[tracking]) initCalendar(tracking, '');
+      } else {
+        placeholder && (placeholder.style.display = '');
+        calWrap.style.display = 'none';
+        // Clear the selected date so it isn't sent on save
+        const hidden = document.getElementById(`adate-${tracking}`);
+        if (hidden) hidden.value = '';
+        if (calState[tracking]) calState[tracking].selected = null;
+        if (calState[tracking]) renderCalendar(tracking);
+      }
     }
 
     // ─── SAVE RECORD ─────────────────────────────────────────────
@@ -1571,6 +1850,135 @@
         </button>
       </div>
     </td></tr>`;
+    }
+
+    // ─── COPY PHILHEALTH ID ──────────────────────────────────────
+    function copyPhilHealth(el, value) {
+      if (!value || value === '—') return;
+      navigator.clipboard.writeText(value).then(() => {
+        el.style.color = 'var(--green)';
+        el.style.background = '#dcfce7';
+        el.style.borderColor = 'var(--green)';
+        setTimeout(() => {
+          el.style.color = '';
+          el.style.background = '';
+          el.style.borderColor = '';
+        }, 1800);
+        showToast('PhilHealth ID copied to clipboard', 'success');
+      }).catch(() => {
+        showToast('Could not copy to clipboard', 'error');
+      });
+    }
+
+    // ─── INLINE CALENDAR ─────────────────────────────────────────
+    // Per-tracking calendar state
+    const calState = {};
+
+    function initCalendar(tracking, lockedDateStr) {
+      // Determine the initially displayed month
+      let initDate;
+      if (lockedDateStr) {
+        initDate = new Date(lockedDateStr + 'T00:00:00');
+      } else {
+        initDate = new Date();
+      }
+      calState[tracking] = {
+        year: initDate.getFullYear(),
+        month: initDate.getMonth(),
+        selected: lockedDateStr || null,
+        locked: !!lockedDateStr
+      };
+      renderCalendar(tracking);
+    }
+
+    function calNav(tracking, dir) {
+      const s = calState[tracking];
+      if (!s || s.locked) return;
+      s.month += dir;
+      if (s.month > 11) { s.month = 0; s.year++; }
+      if (s.month < 0)  { s.month = 11; s.year--; }
+      renderCalendar(tracking);
+    }
+
+    function calSelect(tracking, dateStr) {
+      const s = calState[tracking];
+      if (!s || s.locked) return;
+      s.selected = dateStr;
+      document.getElementById(`adate-${tracking}`).value = dateStr;
+      renderCalendar(tracking);
+    }
+
+    function renderCalendar(tracking) {
+      const s = calState[tracking];
+      if (!s) return;
+
+      const MONTHS = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+
+      document.getElementById(`cal-lbl-${tracking}`).textContent =
+        `${MONTHS[s.month]} ${s.year}`;
+
+      const grid = document.getElementById(`cal-days-${tracking}`);
+      if (!grid) return;
+
+      const today = new Date();
+      const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+
+      // First day of month, how many days
+      const firstDay = new Date(s.year, s.month, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(s.year, s.month + 1, 0).getDate();
+      const daysInPrev  = new Date(s.year, s.month, 0).getDate();
+
+      let cells = '';
+
+      // Prev-month trailing days
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const d = daysInPrev - i;
+        const ds = toDateStr(s.year, s.month - 1, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
+      }
+
+      // Current month days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = toDateStr(s.year, s.month, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, '');
+      }
+
+      // Next-month leading days to fill grid
+      const total = firstDay + daysInMonth;
+      const remainder = total % 7 === 0 ? 0 : 7 - (total % 7);
+      for (let d = 1; d <= remainder; d++) {
+        const ds = toDateStr(s.year, s.month + 1, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
+      }
+
+      grid.innerHTML = cells;
+    }
+
+    function dayCell(tracking, label, ds, selected, todayStr, extraClass) {
+      const classes = [
+        'cal-day',
+        extraClass,
+        ds === selected ? 'selected' : '',
+        ds === todayStr ? 'today'    : ''
+      ].filter(Boolean).join(' ');
+      return `<button type="button" class="${classes}" data-tracking="${tracking}" data-date="${ds}" onclick="calSelect(this.dataset.tracking, this.dataset.date)">${label}</button>`;
+    }
+
+    function toDateStr(y, m, d) {
+      // Normalise month overflow/underflow
+      const dt = new Date(y, m, d);
+      return dt.getFullYear() + '-' +
+        String(dt.getMonth()+1).padStart(2,'0') + '-' +
+        String(dt.getDate()).padStart(2,'0');
+    }
+
+    function formatAdminDate(ds) {
+      if (!ds) return '—';
+      try {
+        return new Date(ds + 'T00:00:00').toLocaleDateString('en-PH',
+          { year:'numeric', month:'long', day:'numeric' });
+      } catch { return ds; }
     }
 
     let toastTimer;
