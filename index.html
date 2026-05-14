@@ -513,7 +513,7 @@
       border: 1.5px solid #c8d3e0;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
       /* no background here — rows set their own */
     }
 
@@ -548,11 +548,21 @@
     }
 
     /* Stripe the TR — both TDs inherit via background:inherit */
-    .info-table tr:nth-child(odd)  { background: #ffffff; }
-    .info-table tr:nth-child(even) { background: #ffffff; }
+    .info-table tr:nth-child(odd) {
+      background: #ffffff;
+    }
 
-    .info-table tr { border-bottom: 1px solid #d6dce6; }
-    .info-table tr:last-child { border-bottom: none; }
+    .info-table tr:nth-child(even) {
+      background: #ffffff;
+    }
+
+    .info-table tr {
+      border-bottom: 1px solid #d6dce6;
+    }
+
+    .info-table tr:last-child {
+      border-bottom: none;
+    }
 
     /* Both cells MUST inherit the row stripe — no override */
     .info-table td {
@@ -984,7 +994,7 @@
     .philhealth-copy:hover {
       background: #dce8ff;
       border-color: var(--ph-blue);
-      box-shadow: 0 0 0 2px rgba(0,87,168,0.12);
+      box-shadow: 0 0 0 2px rgba(0, 87, 168, 0.12);
     }
 
     .philhealth-copy:active {
@@ -1217,6 +1227,7 @@
       .detail-panel {
         grid-template-columns: 1fr;
       }
+
       .admin-controls {
         justify-content: flex-start;
       }
@@ -1226,55 +1237,145 @@
       nav {
         padding: 0 1rem;
       }
-      .nav-logo-text { font-size: 13px; }
-      .nav-logo-sub { display: none; }
+
+      .nav-logo-text {
+        font-size: 13px;
+      }
+
+      .nav-logo-sub {
+        display: none;
+      }
 
       .detail-panel {
         grid-template-columns: 1fr;
         padding: 14px;
         gap: 12px;
       }
+
       .admin-controls {
         justify-content: flex-start;
       }
-      .header-stats { display: none; }
+
+      .header-stats {
+        display: none;
+      }
+
       .toolbar-inner {
         flex-direction: column;
         align-items: stretch;
       }
-      .search-wrap { min-width: unset; }
-      .content-area { padding: 12px 0.75rem; }
+
+      .search-wrap {
+        min-width: unset;
+      }
+
+      .content-area {
+        padding: 12px 0.75rem;
+      }
+
       .table-wrap {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         border-radius: 10px;
       }
-      table { font-size: 13px; min-width: 560px; }
-      thead th { padding: 10px; }
-      tbody td { padding: 12px 10px; }
-      .ref-chip { font-size: 11px; }
+
+      table {
+        font-size: 13px;
+        min-width: 560px;
+      }
+
+      thead th {
+        padding: 10px;
+      }
+
+      tbody td {
+        padding: 12px 10px;
+      }
+
+      .ref-chip {
+        font-size: 11px;
+      }
     }
 
     @media (max-width: 480px) {
-      .page-header { padding: 18px 1rem; }
-      .page-header h1 { font-size: 17px; }
-      .page-header p { font-size: 12px; }
-      .toolbar { padding: 10px 0.75rem; }
-      .filter-select { font-size: 12px; padding: 8px 10px; }
-      .info-table td:first-child { min-width: 95px; width: 105px; max-width: 115px; font-size: 9px; }
-      .info-table td:last-child { font-size: 12px; }
-      .detail-panel { padding: 12px 10px; }
-      .admin-controls { padding: 14px; }
-      .save-btn { padding: 13px 16px; font-size: 14px; }
-      .toast { left: 12px; right: 12px; bottom: 16px; font-size: 13px; padding: 12px 16px; }
-      .toggle-status { width: 96px; font-size: 10px; }
+      .page-header {
+        padding: 18px 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 17px;
+      }
+
+      .page-header p {
+        font-size: 12px;
+      }
+
+      .toolbar {
+        padding: 10px 0.75rem;
+      }
+
+      .filter-select {
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+
+      .info-table td:first-child {
+        min-width: 95px;
+        width: 105px;
+        max-width: 115px;
+        font-size: 9px;
+      }
+
+      .info-table td:last-child {
+        font-size: 12px;
+      }
+
+      .detail-panel {
+        padding: 12px 10px;
+      }
+
+      .admin-controls {
+        padding: 14px;
+      }
+
+      .save-btn {
+        padding: 13px 16px;
+        font-size: 14px;
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 16px;
+        font-size: 13px;
+        padding: 12px 16px;
+      }
+
+      .toggle-status {
+        width: 96px;
+        font-size: 10px;
+      }
     }
 
     /* Touch: prevent iOS text-size zoom on input focus, enlarge tap targets */
     @media (hover: none) and (pointer: coarse) {
-      .ctrl-select, .ctrl-input, .search-input, .filter-select { font-size: 16px; }
-      .save-btn { padding: 14px 20px; font-size: 15px; }
-      .ref-chip, .philhealth-copy { padding: 6px 12px; }
+
+      .ctrl-select,
+      .ctrl-input,
+      .search-input,
+      .filter-select {
+        font-size: 16px;
+      }
+
+      .save-btn {
+        padding: 14px 20px;
+        font-size: 15px;
+      }
+
+      .ref-chip,
+      .philhealth-copy {
+        padding: 6px 12px;
+      }
     }
 
     /* Safe area for notched / home-indicator phones */
@@ -1283,9 +1384,24 @@
         bottom: max(24px, env(safe-area-inset-bottom, 24px));
         right: max(24px, env(safe-area-inset-right, 24px));
       }
+
       nav {
         padding-left: max(2rem, env(safe-area-inset-left));
         padding-right: max(2rem, env(safe-area-inset-right));
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.7;
+        transform: scale(1.15);
       }
     }
   </style>
@@ -1352,8 +1468,7 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </span>
-          <input class="search-input" id="searchInput" type="text"
-            placeholder="Search">
+          <input class="search-input" id="searchInput" type="text" placeholder="Search">
         </div>
         <select class="filter-select" id="statusFilter">
           <option value="">All Status</option>
@@ -1412,7 +1527,6 @@
 
   <script>
     // ─── CONFIGURATION ──────────────────────────────────────────
-    // Paste your Apps Script URL here OR configure it via the modal on first run
     const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbxpy5_yjipdzQupxeOGLl2h8lYnWhPMaMVoXwXorKZbxQcNP2TlmEK8DDfjwP2zjNkPwg/exec';
     const LS_KEY = 'qdc_sheet_api_url';
 
@@ -1421,11 +1535,13 @@
     // ─── STATE ──────────────────────────────────────────────────
     let allRecords = [];
     let expandedRow = null;
+    let knownTrackingIds = new Set();
+    let newRegCount = 0;
 
     // ─── INIT ────────────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {
       let _st = null;
-      document.getElementById('searchInput').addEventListener('input', function() {
+      document.getElementById('searchInput').addEventListener('input', function () {
         clearTimeout(_st);
         _st = setTimeout(filterRecords, 60);
       });
@@ -1437,6 +1553,9 @@
       } else {
         loadRecords();
       }
+
+      // Poll every 5 seconds for new registrations
+      setInterval(() => { if (SHEET_API_URL) pollNewRecords(); }, 5 * 1000);
     });
 
     // ─── CONFIG MODAL ────────────────────────────────────────────
@@ -1463,11 +1582,16 @@
       btn.classList.add('spinning');
       renderSkeletons();
 
+      // Clear new-registration badge on manual refresh
+      newRegCount = 0;
+      updateNewBadge(0);
+
       try {
         const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Failed to load');
         allRecords = data.records || [];
+        knownTrackingIds = new Set(allRecords.map(r => r.tracking));
         updateStats();
         filterRecords();
         showToast(`✅ Loaded ${allRecords.length} record${allRecords.length !== 1 ? 's' : ''}`, 'success');
@@ -1489,37 +1613,35 @@
     }
 
     // ─── FILTER ──────────────────────────────────────────────────
-    // String() wraps every field — safe even when data is a number (e.g. contact: 9296251915)
     function filterRecords() {
-      const q        = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const status   = document.getElementById('statusFilter').value;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
       const provider = document.getElementById('providerFilter').value;
 
       let pool = allRecords;
-      if (status)   pool = pool.filter(r => r.qdcStatus === status);
-      if (provider) pool = pool.filter(r => r.provider  === provider);
+      if (status) pool = pool.filter(r => r.qdcStatus === status);
+      if (provider) pool = pool.filter(r => r.provider === provider);
 
       const filtered = q ? pool.filter(r => {
-        // Always convert to String first — contact comes back as a number from the sheet
         const s = v => String(v == null ? '' : v).toLowerCase();
-        const track    = s(r.tracking);
-        const trackRaw = track.replace(/-/g, '');   // "qc-2026-728308" → "qc2026728308"
-        const first    = s(r.firstName);
-        const last     = s(r.lastName);
-        const mid      = s(r.middleName);
-        const ph       = s(r.philhealthId);
-        const contact  = s(r.contact);
-        const full1    = (last  + ' ' + first + ' ' + mid).trim();
-        const full2    = (first + ' ' + last  + ' ' + mid).trim();
+        const track = s(r.tracking);
+        const trackRaw = track.replace(/-/g, '');
+        const first = s(r.firstName);
+        const last = s(r.lastName);
+        const mid = s(r.middleName);
+        const ph = s(r.philhealthId);
+        const contact = s(r.contact);
+        const full1 = (last + ' ' + first + ' ' + mid).trim();
+        const full2 = (first + ' ' + last + ' ' + mid).trim();
         return track.includes(q)
-            || trackRaw.includes(q)
-            || full1.includes(q)
-            || full2.includes(q)
-            || first.includes(q)
-            || last.includes(q)
-            || mid.includes(q)
-            || ph.includes(q)
-            || contact.includes(q);
+          || trackRaw.includes(q)
+          || full1.includes(q)
+          || full2.includes(q)
+          || first.includes(q)
+          || last.includes(q)
+          || mid.includes(q)
+          || ph.includes(q)
+          || contact.includes(q);
       }) : pool;
 
       document.getElementById('resultCount').textContent =
@@ -1549,7 +1671,6 @@
       }
 
       records.forEach(r => {
-        // Ref: last 4 chars highlighted
         const refFull = r.tracking || '—';
         const refShort = refFull.length > 4 ? refFull.slice(-4) : refFull;
         const refPre = refFull.length > 4 ? refFull.slice(0, -4) : '';
@@ -1584,7 +1705,7 @@
       <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${r.philhealthId || '—'}</td>
       <td onclick="toggleDetail('${r.tracking}')">${providerBadge}</td>
       <td onclick="toggleDetail('${r.tracking}')">${statusBadge}</td>
-      <td onclick="toggleDetail('${r.tracking}')" style="font-size:12px;color:var(--text-muted)">${r.adminRegDate || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-size:12px;color:var(--text-muted)">${formatAdminDate(r.adminRegDate)}</td>
       <td onclick="toggleDetail('${r.tracking}')" style="width:28px;text-align:center">
         <span class="chevron" id="chev-${r.tracking}">›</span>
       </td>`;
@@ -1595,7 +1716,6 @@
         detailRow.innerHTML = `
       <td colspan="8">
         <div class="detail-panel">
-          <!-- Left: Personal + Registration as compact tables -->
           <div class="info-tables-col">
             <div class="info-block">
               <div class="info-block-header">Personal Information</div>
@@ -1619,10 +1739,8 @@
               </table>
             </div>
           </div>
-          <!-- Right: Admin Controls -->
           <div class="admin-controls">
             <h4>Admin Controls</h4>
-            <!-- 1. Provider Dropdown -->
             <div>
               <label class="ctrl-label">Provider Status</label>
               <select class="ctrl-select" id="prov-${r.tracking}">
@@ -1631,7 +1749,6 @@
                 <option value="No Provider"   ${r.provider === 'No Provider' ? 'selected' : ''}>No Provider</option>
               </select>
             </div>
-            <!-- 2. Registration Toggle -->
             <div>
               <label class="ctrl-label">QDC Registration</label>
               <div class="toggle-wrap">
@@ -1646,22 +1763,18 @@
                 </span>
               </div>
             </div>
-            <!-- 3. Admin Registration Date -->
             <div id="cal-section-${r.tracking}">
               <label class="ctrl-label">Date of Registration (Admin)</label>
               ${r.adminRegDate
-                ? /* ── LOCKED: sheet already has a date, just show it ── */ `
-              <div class="cal-date-locked">
+                ? `<div class="cal-date-locked">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <div>
                   <div class="cal-date-locked-val">${formatAdminDate(r.adminRegDate)}</div>
-                  <div class="cal-date-locked-sub">Set from Google Sheets · Locked</div>
                 </div>
                 <span class="locked-pill">LOCKED</span>
               </div>
               <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="${r.adminRegDate}">`
-                : /* ── UNLOCKED: show calendar only when toggle is ON ── */ `
-              <div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
+                : `<div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span>Enable <strong>QDC Registration</strong> above to set a date</span>
               </div>
@@ -1683,7 +1796,6 @@
               <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="">`
               }
             </div>
-            <!-- Save -->
             <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
               Save Changes
             </button>
@@ -1693,7 +1805,6 @@
 
         tbody.appendChild(mainRow);
         tbody.appendChild(detailRow);
-        // Init inline calendar only for unlocked records that are already QDC-REGISTERED
         if (!r.adminRegDate && isReg) {
           initCalendar(r.tracking, '');
         }
@@ -1706,7 +1817,6 @@
       const chevEl = document.getElementById(`chev-${tracking}`);
       const mainRow = detailEl.previousElementSibling;
 
-      // Close previous
       if (expandedRow && expandedRow !== tracking) {
         const prev = document.getElementById(`detail-${expandedRow}`);
         const prevChev = document.getElementById(`chev-${expandedRow}`);
@@ -1727,7 +1837,6 @@
         chevEl.style.transform = 'rotate(90deg)';
         mainRow.classList.add('expanded');
         expandedRow = tracking;
-        // Scroll into view
         setTimeout(() => detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
       }
     }
@@ -1739,20 +1848,17 @@
       label.textContent = checked ? 'QDC-REGISTERED' : 'Not Registered';
       label.className = `toggle-status ${checked ? 'on' : 'off'}`;
 
-      // Show/hide calendar (only applies when no locked admin date from sheets)
-      const calWrap      = document.getElementById(`calwrap-${tracking}`);
-      const placeholder  = document.getElementById(`cal-placeholder-${tracking}`);
-      if (!calWrap) return; // locked records — nothing to toggle
+      const calWrap = document.getElementById(`calwrap-${tracking}`);
+      const placeholder = document.getElementById(`cal-placeholder-${tracking}`);
+      if (!calWrap) return;
 
       if (checked) {
         placeholder && (placeholder.style.display = 'none');
         calWrap.style.display = '';
-        // Init calendar if not yet initialised
         if (!calState[tracking]) initCalendar(tracking, '');
       } else {
         placeholder && (placeholder.style.display = '');
         calWrap.style.display = 'none';
-        // Clear the selected date so it isn't sent on save
         const hidden = document.getElementById(`adate-${tracking}`);
         if (hidden) hidden.value = '';
         if (calState[tracking]) calState[tracking].selected = null;
@@ -1783,7 +1889,6 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Save failed');
 
-        // Update local cache
         const rec = allRecords.find(r => r.tracking === tracking);
         if (rec) { rec.provider = provider; rec.qdcStatus = qdcStatus; rec.adminRegDate = adminDate; }
         updateStats();
@@ -1797,8 +1902,6 @@
         }, 2500);
 
         showToast('✅ Record updated successfully', 'success');
-
-        // Auto-reload to reflect latest data from the sheet
         setTimeout(() => loadRecords(), 800);
       } catch (err) {
         btn.classList.remove('saving');
@@ -1871,11 +1974,9 @@
     }
 
     // ─── INLINE CALENDAR ─────────────────────────────────────────
-    // Per-tracking calendar state
     const calState = {};
 
     function initCalendar(tracking, lockedDateStr) {
-      // Determine the initially displayed month
       let initDate;
       if (lockedDateStr) {
         initDate = new Date(lockedDateStr + 'T00:00:00');
@@ -1896,7 +1997,7 @@
       if (!s || s.locked) return;
       s.month += dir;
       if (s.month > 11) { s.month = 0; s.year++; }
-      if (s.month < 0)  { s.month = 11; s.year--; }
+      if (s.month < 0) { s.month = 11; s.year--; }
       renderCalendar(tracking);
     }
 
@@ -1912,11 +2013,10 @@
       const s = calState[tracking];
       if (!s) return;
 
-      const MONTHS = ['January','February','March','April','May','June',
-                      'July','August','September','October','November','December'];
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
 
-      document.getElementById(`cal-lbl-${tracking}`).textContent =
-        `${MONTHS[s.month]} ${s.year}`;
+      document.getElementById(`cal-lbl-${tracking}`).textContent = `${MONTHS[s.month]} ${s.year}`;
 
       const grid = document.getElementById(`cal-days-${tracking}`);
       if (!grid) return;
@@ -1924,60 +2024,48 @@
       const today = new Date();
       const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
 
-      // First day of month, how many days
-      const firstDay = new Date(s.year, s.month, 1).getDay(); // 0=Sun
+      const firstDay = new Date(s.year, s.month, 1).getDay();
       const daysInMonth = new Date(s.year, s.month + 1, 0).getDate();
-      const daysInPrev  = new Date(s.year, s.month, 0).getDate();
+      const daysInPrev = new Date(s.year, s.month, 0).getDate();
 
       let cells = '';
-
-      // Prev-month trailing days
       for (let i = firstDay - 1; i >= 0; i--) {
         const d = daysInPrev - i;
         const ds = toDateStr(s.year, s.month - 1, d);
         cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
       }
-
-      // Current month days
       for (let d = 1; d <= daysInMonth; d++) {
         const ds = toDateStr(s.year, s.month, d);
         cells += dayCell(tracking, d, ds, s.selected, todayStr, '');
       }
-
-      // Next-month leading days to fill grid
       const total = firstDay + daysInMonth;
       const remainder = total % 7 === 0 ? 0 : 7 - (total % 7);
       for (let d = 1; d <= remainder; d++) {
         const ds = toDateStr(s.year, s.month + 1, d);
         cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
       }
-
       grid.innerHTML = cells;
     }
 
     function dayCell(tracking, label, ds, selected, todayStr, extraClass) {
-      const classes = [
-        'cal-day',
-        extraClass,
-        ds === selected ? 'selected' : '',
-        ds === todayStr ? 'today'    : ''
-      ].filter(Boolean).join(' ');
+      const classes = ['cal-day', extraClass, ds === selected ? 'selected' : '', ds === todayStr ? 'today' : ''].filter(Boolean).join(' ');
       return `<button type="button" class="${classes}" data-tracking="${tracking}" data-date="${ds}" onclick="calSelect(this.dataset.tracking, this.dataset.date)">${label}</button>`;
     }
 
     function toDateStr(y, m, d) {
-      // Normalise month overflow/underflow
       const dt = new Date(y, m, d);
-      return dt.getFullYear() + '-' +
-        String(dt.getMonth()+1).padStart(2,'0') + '-' +
-        String(dt.getDate()).padStart(2,'0');
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
     }
 
     function formatAdminDate(ds) {
       if (!ds) return '—';
       try {
-        return new Date(ds + 'T00:00:00').toLocaleDateString('en-PH',
-          { year:'numeric', month:'long', day:'numeric' });
+        if (/T|Z/.test(ds)) {
+          const d = new Date(ds);
+          if (isNaN(d)) return ds;
+          return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+        }
+        return ds;
       } catch { return ds; }
     }
 
@@ -1988,6 +2076,57 @@
       t.className = `toast show ${type}`;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    // ─── POLLING FOR NEW REGISTRATIONS ───────────────────────────
+    async function pollNewRecords() {
+      if (!SHEET_API_URL) return;
+      try {
+        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        const incoming = data.records || [];
+
+        if (knownTrackingIds.size === 0 && allRecords.length > 0) {
+          allRecords.forEach(r => knownTrackingIds.add(r.tracking));
+          return;
+        }
+
+        const brandNew = incoming.filter(r => !knownTrackingIds.has(r.tracking));
+        if (brandNew.length === 0) return;
+
+        brandNew.forEach(r => knownTrackingIds.add(r.tracking));
+        allRecords = incoming;
+        updateStats();
+        filterRecords();
+
+        newRegCount += brandNew.length;
+        updateNewBadge(newRegCount);
+
+        const names = brandNew.map(r => `${r.firstName} ${r.lastName}`).join(', ');
+        showToast(`🔔 ${brandNew.length} new registration${brandNew.length > 1 ? 's' : ''}: ${names}`, 'success');
+      } catch (err) {
+        // Silent fail
+      }
+    }
+
+    function updateNewBadge(count) {
+      const base = 'Admin Portal | QualiCheck Diagnostic Clinic — YAKAP';
+      document.title = count > 0 ? `(${count}) ${base}` : base;
+
+      let badge = document.getElementById('newRegBadge');
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.id = 'newRegBadge';
+          badge.style.cssText = `background:#dc2626;color:white;font-size:10px;font-weight:800;padding:1px 6px;border-radius:100px;margin-left:2px;animation:pulse 1.5s ease-in-out infinite;`;
+          document.getElementById('refreshBtn').appendChild(badge);
+        }
+        badge.textContent = count;
+      } else {
+        if (badge) badge.remove();
+      }
     }
   </script>
 </body>
