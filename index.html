@@ -1527,7 +1527,7 @@
 
   <script>
     // ─── CONFIGURATION ──────────────────────────────────────────
-    const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbxpy5_yjipdzQupxeOGLl2h8lYnWhPMaMVoXwXorKZbxQcNP2TlmEK8DDfjwP2zjNkPwg/exec';
+    const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbybV83k3Waf41UOfwvKIOQj9PjH77-nvIvBZXaug2PKxcmcu3Uquu-gxW4rTtYMsi6h/exec';
     const LS_KEY = 'qdc_sheet_api_url';
 
     let SHEET_API_URL = HARDCODED_URL || localStorage.getItem(LS_KEY) || '';
@@ -1587,7 +1587,10 @@
       updateNewBadge(0);
 
       try {
-        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
+        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026-ADMIN&_=${Date.now()}`, {
+          redirect: 'follow',
+          mode: 'cors',
+        });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Failed to load');
         allRecords = data.records || [];
@@ -1766,7 +1769,7 @@
             <div id="cal-section-${r.tracking}">
               <label class="ctrl-label">Date of Registration (Admin)</label>
               ${r.adminRegDate
-                ? `<div class="cal-date-locked">
+            ? `<div class="cal-date-locked">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <div>
                   <div class="cal-date-locked-val">${formatAdminDate(r.adminRegDate)}</div>
@@ -1774,7 +1777,7 @@
                 <span class="locked-pill">LOCKED</span>
               </div>
               <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="${r.adminRegDate}">`
-                : `<div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
+            : `<div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span>Enable <strong>QDC Registration</strong> above to set a date</span>
               </div>
@@ -1794,7 +1797,7 @@
                 <div class="cal-days" id="cal-days-${r.tracking}"></div>
               </div>
               <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="">`
-              }
+          }
             </div>
             <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
               Save Changes
@@ -1880,12 +1883,12 @@
       btn.textContent = 'Saving…';
 
       try {
-        const url = `${SHEET_API_URL}?action=update&secret=QDC-YAKAP-2026&row=${rowNum}`
+        const url = `${SHEET_API_URL}?action=update&secret=QDC-YAKAP-2026-ADMIN&row=${rowNum}`
           + `&provider=${encodeURIComponent(provider)}`
           + `&qdcStatus=${encodeURIComponent(qdcStatus)}`
           + `&adminDate=${encodeURIComponent(adminDate)}`;
 
-        const res = await fetch(url);
+        const res = await fetch(url, { redirect: 'follow', mode: 'cors' });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Save failed');
 
@@ -2082,7 +2085,10 @@
     async function pollNewRecords() {
       if (!SHEET_API_URL) return;
       try {
-        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
+        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026-ADMIN&_=${Date.now()}`, {
+          redirect: 'follow',
+          mode: 'cors',
+        });
         const data = await res.json();
         if (!data.success) return;
 

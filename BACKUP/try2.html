@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | QualiCheck Diagnostic Clinic — YAKAP</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    :root {
+      --qdc-teal: #0a5c6b;
+      --qdc-teal-light: #0e7a8e;
+      --ph-blue: #0057A8;
+      --ph-blue-dark: #003f7d;
+      --ph-yellow: #FFD100;
+      --ph-yellow-dark: #e6bc00;
+      --qc-purple: #6F2DBD;
+      --qc-purple-dark: #4A0E8F;
+      --primary: var(--qc-purple);
+      --primary-dark: var(--qc-purple-dark);
+      --accent: var(--ph-yellow);
+      --teal: var(--qdc-teal);
+      --bg: #f3f6fb;
+      --white: #ffffff;
+      --text: #0d1e2e;
+      --text-muted: #5c7280;
+      --border: #d4dde8;
+      --shadow-sm: 0 2px 8px rgba(0, 87, 168, 0.08);
+      --shadow-md: 0 8px 32px rgba(0, 87, 168, 0.14);
+      --shadow-lg: 0 20px 60px rgba(0, 87, 168, 0.18);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 3px solid var(--primary);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 24px rgba(0, 87, 168, 0.08);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    .nav-logo img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .nav-logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-logo-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-badge {
+      background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+      color: white;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: var(--ph-yellow);
+      border-radius: 50%;
+      display: block;
+    }
+
+    .refresh-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .main {
+      padding: 80px 0 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+      padding: 32px 2rem;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 80% 50%, rgba(255, 209, 0, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .page-header-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 24px;
+    }
+
+    .hstat {
+      text-align: center;
+    }
+
+    .hstat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ph-yellow);
+      line-height: 1;
+    }
+
+    .hstat-label {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── SEARCH + FILTER BAR ─── */
+    .toolbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 2rem;
+      position: sticky;
+      top: 64px;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(111, 45, 189, 0.1);
+    }
+
+    .filter-select {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary);
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    /* ─── TABLE / LIST ─── */
+    .content-area {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px 2rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    .table-wrap {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--bg);
+    }
+
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th:first-child {
+      padding-left: 20px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(111, 45, 189, 0.03);
+      cursor: pointer;
+    }
+
+    tbody tr.expanded {
+      background: rgba(111, 45, 189, 0.05);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tbody td:first-child {
+      padding-left: 20px;
+    }
+
+    .ref-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 87, 168, 0.07);
+      border: 1px solid rgba(0, 87, 168, 0.2);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ph-blue);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .ref-chip:hover {
+      background: rgba(0, 87, 168, 0.14);
+      border-color: var(--ph-blue);
+    }
+
+    .patient-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .patient-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* QDC Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .status-badge.registered {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .status-badge.unregistered {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .status-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Provider Badge */
+    .provider-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .provider-badge.with {
+      background: rgba(10, 92, 107, 0.1);
+      color: var(--qdc-teal);
+    }
+
+    .provider-badge.without {
+      background: rgba(92, 114, 128, 0.1);
+      color: var(--text-muted);
+    }
+
+    .provider-badge.blank {
+      background: var(--bg);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .chevron {
+      display: inline-block;
+      transition: transform 0.25s;
+      font-style: normal;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .expanded .chevron {
+      transform: rotate(90deg);
+    }
+
+    /* ─── EXPANDED RECORD ROW ─── */
+    .detail-row {
+      display: none;
+    }
+
+    .detail-row.show {
+      display: table-row;
+    }
+
+    .detail-row td {
+      padding: 0;
+      background: #eef0f5;
+    }
+
+    .detail-panel {
+      padding: 20px 24px;
+      border-top: 2px solid rgba(111, 45, 189, 0.15);
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Compact info tables area */
+    .info-tables-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-block {
+      border: 1.5px solid #c8d3e0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      /* no background here — rows set their own */
+    }
+
+    .info-block-header {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--primary);
+      padding: 8px 12px;
+      background: rgb(255, 255, 255) 100%;
+      border-bottom: 1.5px solid #c8d3e0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-block-header::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── Info table: alternating stripes across FULL row width ── */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    /* Stripe the TR — both TDs inherit via background:inherit */
+    .info-table tr:nth-child(odd) {
+      background: #ffffff;
+    }
+
+    .info-table tr:nth-child(even) {
+      background: #ffffff;
+    }
+
+    .info-table tr {
+      border-bottom: 1px solid #d6dce6;
+    }
+
+    .info-table tr:last-child {
+      border-bottom: none;
+    }
+
+    /* Both cells MUST inherit the row stripe — no override */
+    .info-table td {
+      padding: 7px 12px;
+      font-size: 13px;
+      vertical-align: middle;
+      background: inherit !important;
+    }
+
+    /* Label column */
+    .info-table td:first-child {
+      width: 150px;
+      min-width: 130px;
+      max-width: 150px;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6b7f96;
+      border-right: 1px solid #d6dce6;
+      padding-right: 10px;
+    }
+
+    /* Value column — normal weight, not bold */
+    .info-table td:last-child {
+      font-size: 13px;
+      font-weight: 400;
+      color: #0d1e2e;
+      word-break: break-word;
+      padding-left: 14px;
+    }
+
+    .info-value.mono {
+      font-family: 'Courier New', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--ph-blue);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #c7d4f0;
+      display: inline-block;
+      letter-spacing: 0.3px;
+    }
+
+    /* ─── ADMIN CONTROLS ─── */
+    .admin-controls {
+      background: white;
+      border: 1.5px solid rgba(111, 45, 189, 0.2);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-self: stretch;
+      justify-content: space-between;
+    }
+
+    .admin-controls h4 {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--primary);
+      margin-bottom: 2px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .admin-controls h4::before {
+      content: '';
+      width: 3px;
+      height: 11px;
+      background: var(--primary);
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Provider dropdown */
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .ctrl-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      transition: var(--transition);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235c7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .ctrl-select:focus {
+      border-color: var(--primary);
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(111, 45, 189, 0.1);
+    }
+
+    /* Toggle switch */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-label-text {
+      font-size: 13px;
+      font-weight: 600;
+      width: 42px;
+      flex-shrink: 0;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #e2e8f0;
+      border-radius: 100px;
+      transition: 0.3s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      transition: 0.3s;
+      transform: translateX(0);
+    }
+
+    .switch input:checked+.slider {
+      background: var(--green);
+    }
+
+    .switch input:checked+.slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Fixed-width badge so the switch NEVER moves */
+    .toggle-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 0;
+      border-radius: 100px;
+      letter-spacing: 0.3px;
+      width: 116px;
+      text-align: center;
+      display: inline-block;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toggle-status.on {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .toggle-status.off {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    /* Locked date display (replaces calendar entirely) */
+    .cal-date-locked {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, #e8f5e9, #f4fbf4);
+      border: 1.5px solid #b7dfc0;
+      border-radius: 10px;
+      color: var(--green);
+    }
+
+    .cal-date-locked svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .cal-date-locked-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #166534;
+      line-height: 1.3;
+    }
+
+    .cal-date-locked-sub {
+      font-size: 10px;
+      color: #4ade80;
+      font-weight: 600;
+      margin-top: 1px;
+      letter-spacing: 0.2px;
+      color: #16a34a;
+      opacity: 0.75;
+    }
+
+    .locked-pill {
+      margin-left: auto;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Placeholder shown when toggle is off */
+    .cal-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.4;
+      background: var(--bg);
+    }
+
+    /* ─── CUSTOM INLINE CALENDAR ─── */
+    .cal-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      user-select: none;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    /* Calendar header: month/year nav */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 8px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-nav {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      padding: 0;
+    }
+
+    .cal-nav:hover {
+      background: rgba(111, 45, 189, 0.1);
+      color: var(--primary);
+    }
+
+    .cal-month-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    /* Day-of-week row */
+    .cal-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 8px 2px;
+    }
+
+    .cal-dow span {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding: 3px 0;
+    }
+
+    /* Days grid */
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 2px 8px 10px;
+      gap: 1px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      color: var(--text);
+      font-weight: 500;
+      border: none;
+      background: transparent;
+    }
+
+    .cal-day:hover:not(.empty):not(.selected) {
+      background: rgba(111, 45, 189, 0.1);
+      color: var(--primary);
+    }
+
+    .cal-day.other-month {
+      color: #c0cdd8;
+    }
+
+    .cal-day.today:not(.selected) {
+      color: var(--primary);
+      font-weight: 800;
+      position: relative;
+    }
+
+    .cal-day.today:not(.selected)::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(111, 45, 189, 0.35);
+    }
+
+    .cal-day.empty {
+      pointer-events: none;
+    }
+
+    /* Hidden value store */
+    .cal-hidden {
+      display: none;
+    }
+
+    /* Save button */
+    .save-btn {
+      width: 100%;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      background: green;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 128, 0, 0.13);
+    }
+
+    .save-btn:active {
+      transform: translateY(0);
+    }
+
+    .save-btn.saving {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .save-btn.saved {
+      background: linear-gradient(135deg, var(--green), #15803d);
+    }
+
+    .philhealth-copy:hover {
+      background: #dce8ff;
+      border-color: var(--ph-blue);
+      box-shadow: 0 0 0 2px rgba(0, 87, 168, 0.12);
+    }
+
+    .philhealth-copy:active {
+      transform: scale(0.97);
+    }
+
+    /* ─── EMPTY / LOADING STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .skeleton-row td {
+      padding: 16px;
+    }
+
+    .skeleton {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #f0f3f8 25%, #e4e9f0 50%, #f0f3f8 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0
+      }
+
+      100% {
+        background-position: -200% 0
+      }
+    }
+
+    .skeleton.sm {
+      width: 80px;
+      height: 12px;
+    }
+
+    .skeleton.md {
+      width: 140px;
+    }
+
+    .skeleton.lg {
+      width: 200px;
+    }
+
+    .skeleton.xs {
+      width: 60px;
+      height: 10px;
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: var(--ph-blue-dark);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--ph-yellow);
+    }
+
+    .toast.error {
+      border-left: 4px solid #e04f5f;
+    }
+
+    /* ─── CONFIG MODAL ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(0, 31, 62, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 520px;
+      width: 100%;
+      position: relative;
+      border-top: 5px solid var(--primary);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.2);
+      transform: scale(0.95);
+      transition: transform 0.3s;
+    }
+
+    .modal-overlay.show .modal {
+      transform: scale(1);
+    }
+
+    .modal h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--text);
+      outline: none;
+      transition: var(--transition);
+      margin-bottom: 6px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(111, 45, 189, 0.1);
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .btn-modal-save {
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--qc-purple), var(--qc-purple-dark));
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-modal-save:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-modal-cancel {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-modal-cancel:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .detail-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-controls {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 0 1rem;
+      }
+
+      .nav-logo-text {
+        font-size: 13px;
+      }
+
+      .nav-logo-sub {
+        display: none;
+      }
+
+      .detail-panel {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .admin-controls {
+        justify-content: flex-start;
+      }
+
+      .header-stats {
+        display: none;
+      }
+
+      .toolbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-wrap {
+        min-width: unset;
+      }
+
+      .content-area {
+        padding: 12px 0.75rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+      }
+
+      table {
+        font-size: 13px;
+        min-width: 560px;
+      }
+
+      thead th {
+        padding: 10px;
+      }
+
+      tbody td {
+        padding: 12px 10px;
+      }
+
+      .ref-chip {
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-header {
+        padding: 18px 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 17px;
+      }
+
+      .page-header p {
+        font-size: 12px;
+      }
+
+      .toolbar {
+        padding: 10px 0.75rem;
+      }
+
+      .filter-select {
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+
+      .info-table td:first-child {
+        min-width: 95px;
+        width: 105px;
+        max-width: 115px;
+        font-size: 9px;
+      }
+
+      .info-table td:last-child {
+        font-size: 12px;
+      }
+
+      .detail-panel {
+        padding: 12px 10px;
+      }
+
+      .admin-controls {
+        padding: 14px;
+      }
+
+      .save-btn {
+        padding: 13px 16px;
+        font-size: 14px;
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 16px;
+        font-size: 13px;
+        padding: 12px 16px;
+      }
+
+      .toggle-status {
+        width: 96px;
+        font-size: 10px;
+      }
+    }
+
+    /* Touch: prevent iOS text-size zoom on input focus, enlarge tap targets */
+    @media (hover: none) and (pointer: coarse) {
+
+      .ctrl-select,
+      .ctrl-input,
+      .search-input,
+      .filter-select {
+        font-size: 16px;
+      }
+
+      .save-btn {
+        padding: 14px 20px;
+        font-size: 15px;
+      }
+
+      .ref-chip,
+      .philhealth-copy {
+        padding: 6px 12px;
+      }
+    }
+
+    /* Safe area for notched / home-indicator phones */
+    @supports (padding: max(0px)) {
+      .toast {
+        bottom: max(24px, env(safe-area-inset-bottom, 24px));
+        right: max(24px, env(safe-area-inset-right, 24px));
+      }
+
+      nav {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.7;
+        transform: scale(1.15);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <img src="qc-logo-purple.png" alt="QDC Logo" onerror="this.style.display='none'">
+      <div>
+        <div class="nav-logo-text">QualiCheck Diagnostic Clinic</div>
+        <div class="nav-logo-sub">YAKAP Pre-Registration</div>
+      </div>
+    </a>
+    <div class="nav-right">
+      <button class="refresh-btn" id="refreshBtn" onclick="loadRecords()">
+        <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10" />
+          <polyline points="1 20 1 14 7 14" />
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+        </svg>
+        Refresh
+      </button>
+      <div class="admin-badge">⚙ Admin Portal</div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="main">
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div>
+          <h1>Patient Registration Dashboard</h1>
+          <p>PhilHealth YAKAP Program · View, search and update patient records</p>
+        </div>
+        <div class="header-stats">
+          <div class="hstat">
+            <div class="hstat-num" id="statTotal">—</div>
+            <div class="hstat-label">Total</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-num" id="statRegistered">—</div>
+            <div class="hstat-label">QDC Registered</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-num" id="statPending">—</div>
+            <div class="hstat-label">Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="toolbar-inner">
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input class="search-input" id="searchInput" type="text" placeholder="Search">
+        </div>
+        <select class="filter-select" id="statusFilter">
+          <option value="">All Status</option>
+          <option value="QDC-REGISTERED">QDC Registered</option>
+          <option value="Not Registered">Not Registered</option>
+        </select>
+        <select class="filter-select" id="providerFilter">
+          <option value="">All Providers</option>
+          <option value="With Provider">With Provider</option>
+          <option value="No Provider">No Provider</option>
+        </select>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="content-area">
+      <div class="table-wrap">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>Ref #</th>
+              <th>Patient Name</th>
+              <th>Age / Sex</th>
+              <th>PhilHealth ID</th>
+              <th>Provider</th>
+              <th>Status</th>
+              <th>Admin Reg. Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- CONFIG MODAL (shown on first load if no URL is set) -->
+  <div class="modal-overlay" id="configModal">
+    <div class="modal">
+      <h3>⚙️ Connect to Google Sheet</h3>
+      <p>Paste your Google Apps Script Web App URL below. You'll find this under <strong>Deploy → Manage
+          Deployments</strong> in the Apps Script editor.</p>
+      <input class="modal-input" id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="modal-hint">This URL is saved in your browser's local storage and never shared. Make sure the
+        deployment is set to <em>"Execute as: Me"</em> and <em>"Who has access: Anyone"</em>.</div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="closeConfigModal()">Skip for now</button>
+        <button class="btn-modal-save" onclick="saveApiUrl()">Connect & Load</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── CONFIGURATION ──────────────────────────────────────────
+    const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbxpy5_yjipdzQupxeOGLl2h8lYnWhPMaMVoXwXorKZbxQcNP2TlmEK8DDfjwP2zjNkPwg/exec';
+    const LS_KEY = 'qdc_sheet_api_url';
+
+    let SHEET_API_URL = HARDCODED_URL || localStorage.getItem(LS_KEY) || '';
+
+    // ─── STATE ──────────────────────────────────────────────────
+    let allRecords = [];
+    let expandedRow = null;
+    let knownTrackingIds = new Set();
+    let newRegCount = 0;
+
+    // ─── INIT ────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      let _st = null;
+      document.getElementById('searchInput').addEventListener('input', function () {
+        clearTimeout(_st);
+        _st = setTimeout(filterRecords, 60);
+      });
+      document.getElementById('statusFilter').addEventListener('change', filterRecords);
+      document.getElementById('providerFilter').addEventListener('change', filterRecords);
+
+      if (!SHEET_API_URL) {
+        document.getElementById('configModal').classList.add('show');
+      } else {
+        loadRecords();
+      }
+
+      // Poll every 5 seconds for new registrations
+      setInterval(() => { if (SHEET_API_URL) pollNewRecords(); }, 5 * 1000);
+    });
+
+    // ─── CONFIG MODAL ────────────────────────────────────────────
+    function closeConfigModal() {
+      document.getElementById('configModal').classList.remove('show');
+      if (!SHEET_API_URL) renderEmpty('No API URL configured. Click <strong>Refresh</strong> and enter your Google Sheet URL.');
+    }
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val || !val.startsWith('https://')) { showToast('Please enter a valid HTTPS URL', 'error'); return; }
+      SHEET_API_URL = val;
+      localStorage.setItem(LS_KEY, val);
+      document.getElementById('configModal').classList.remove('show');
+      loadRecords();
+    }
+
+    // ─── LOAD RECORDS ────────────────────────────────────────────
+    async function loadRecords() {
+      if (!SHEET_API_URL) {
+        document.getElementById('configModal').classList.add('show');
+        return;
+      }
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      renderSkeletons();
+
+      // Clear new-registration badge on manual refresh
+      newRegCount = 0;
+      updateNewBadge(0);
+
+      try {
+        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Failed to load');
+        allRecords = data.records || [];
+        knownTrackingIds = new Set(allRecords.map(r => r.tracking));
+        updateStats();
+        filterRecords();
+        showToast(`✅ Loaded ${allRecords.length} record${allRecords.length !== 1 ? 's' : ''}`, 'success');
+      } catch (err) {
+        renderEmpty('Could not load records. Check your API URL or network connection.<br><small style="color:#aaa">' + err.message + '</small>');
+        showToast('⚠️ Load failed: ' + err.message, 'error');
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    // ─── STATS ───────────────────────────────────────────────────
+    function updateStats() {
+      const total = allRecords.length;
+      const registered = allRecords.filter(r => r.qdcStatus === 'QDC-REGISTERED').length;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statRegistered').textContent = registered;
+      document.getElementById('statPending').textContent = total - registered;
+    }
+
+    // ─── FILTER ──────────────────────────────────────────────────
+    function filterRecords() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const provider = document.getElementById('providerFilter').value;
+
+      let pool = allRecords;
+      if (status) pool = pool.filter(r => r.qdcStatus === status);
+      if (provider) pool = pool.filter(r => r.provider === provider);
+
+      const filtered = q ? pool.filter(r => {
+        const s = v => String(v == null ? '' : v).toLowerCase();
+        const track = s(r.tracking);
+        const trackRaw = track.replace(/-/g, '');
+        const first = s(r.firstName);
+        const last = s(r.lastName);
+        const mid = s(r.middleName);
+        const ph = s(r.philhealthId);
+        const contact = s(r.contact);
+        const full1 = (last + ' ' + first + ' ' + mid).trim();
+        const full2 = (first + ' ' + last + ' ' + mid).trim();
+        return track.includes(q)
+          || trackRaw.includes(q)
+          || full1.includes(q)
+          || full2.includes(q)
+          || first.includes(q)
+          || last.includes(q)
+          || mid.includes(q)
+          || ph.includes(q)
+          || contact.includes(q);
+      }) : pool;
+
+      document.getElementById('resultCount').textContent =
+        filtered.length < allRecords.length
+          ? `${filtered.length} of ${allRecords.length} records`
+          : `${allRecords.length} record${allRecords.length !== 1 ? 's' : ''}`;
+
+      renderTable(filtered);
+    }
+
+    // ─── RENDER TABLE ────────────────────────────────────────────
+    function renderTable(records) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      expandedRow = null;
+
+      if (!records.length) {
+        tbody.innerHTML = `
+      <tr><td colspan="8">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <h3>No records found</h3>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+      </td></tr>`;
+        return;
+      }
+
+      records.forEach(r => {
+        const refFull = r.tracking || '—';
+        const refShort = refFull.length > 4 ? refFull.slice(-4) : refFull;
+        const refPre = refFull.length > 4 ? refFull.slice(0, -4) : '';
+
+        const fullName = formatName(r);
+        const isReg = r.qdcStatus === 'QDC-REGISTERED';
+        const provider = r.provider || '';
+
+        const statusBadge = isReg
+          ? `<span class="status-badge registered"><span class="dot"></span>QDC-REGISTERED</span>`
+          : `<span class="status-badge unregistered"><span class="dot"></span>Not Registered</span>`;
+
+        const providerBadge = provider === 'With Provider'
+          ? `<span class="provider-badge with">With Provider</span>`
+          : provider === 'No Provider'
+            ? `<span class="provider-badge without">No Provider</span>`
+            : `<span class="provider-badge blank">—</span>`;
+
+        const mainRow = document.createElement('tr');
+        mainRow.dataset.tracking = r.tracking;
+        mainRow.innerHTML = `
+      <td>
+        <span class="ref-chip" onclick="toggleDetail('${r.tracking}')">
+          <span style="opacity:0.5;font-size:11px">${refPre}</span><strong>${refShort}</strong>
+        </span>
+      </td>
+      <td onclick="toggleDetail('${r.tracking}')">
+        <div class="patient-name">${fullName}</div>
+        <div class="patient-sub">${r.email || ''}</div>
+      </td>
+      <td onclick="toggleDetail('${r.tracking}')">${r.age || '—'} / ${r.sex || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${r.philhealthId || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')">${providerBadge}</td>
+      <td onclick="toggleDetail('${r.tracking}')">${statusBadge}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-size:12px;color:var(--text-muted)">${formatAdminDate(r.adminRegDate)}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="width:28px;text-align:center">
+        <span class="chevron" id="chev-${r.tracking}">›</span>
+      </td>`;
+
+        const detailRow = document.createElement('tr');
+        detailRow.className = 'detail-row';
+        detailRow.id = `detail-${r.tracking}`;
+        detailRow.innerHTML = `
+      <td colspan="8">
+        <div class="detail-panel">
+          <div class="info-tables-col">
+            <div class="info-block">
+              <div class="info-block-header">Personal Information</div>
+              <table class="info-table">
+                <tr><td>Full Name</td><td>${fullName}</td></tr>
+                <tr><td>Sex</td><td>${r.sex || '—'}</td></tr>
+                <tr><td>Date of Birth</td><td>${formatDate(r.birthdate)}</td></tr>
+                <tr><td>Age</td><td>${r.age || '—'}</td></tr>
+                <tr><td>Contact</td><td>${r.contact || '—'}</td></tr>
+                <tr><td>Email</td><td style="font-size:12px">${r.email || '—'}</td></tr>
+                <tr><td>Address</td><td>${r.address || '—'}</td></tr>
+                <tr><td>Company</td><td>${r.company || '—'}</td></tr>
+              </table>
+            </div>
+            <div class="info-block">
+              <div class="info-block-header">Registration Details</div>
+              <table class="info-table">
+                <tr><td>Tracking #</td><td><span class="info-value mono">${r.tracking || '—'}</span></td></tr>
+                <tr><td>PhilHealth ID</td><td><span class="info-value mono philhealth-copy" title="Click to copy" onclick="copyPhilHealth(this, '${(r.philhealthId || '').replace(/'/g, "\\'")}')" style="cursor:pointer;">${r.philhealthId || '—'}</span></td></tr>
+                <tr><td>Submitted At</td><td style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="admin-controls">
+            <h4>Admin Controls</h4>
+            <div>
+              <label class="ctrl-label">Provider Status</label>
+              <select class="ctrl-select" id="prov-${r.tracking}">
+                <option value="" ${!r.provider ? 'selected' : ''}>— Select —</option>
+                <option value="With Provider" ${r.provider === 'With Provider' ? 'selected' : ''}>With Provider</option>
+                <option value="No Provider"   ${r.provider === 'No Provider' ? 'selected' : ''}>No Provider</option>
+              </select>
+            </div>
+            <div>
+              <label class="ctrl-label">QDC Registration</label>
+              <div class="toggle-wrap">
+                <span class="toggle-label-text">Status</span>
+                <label class="switch">
+                  <input type="checkbox" id="tog-${r.tracking}" ${isReg ? 'checked' : ''}
+                         onchange="updateToggleLabel('${r.tracking}')">
+                  <span class="slider"></span>
+                </label>
+                <span class="toggle-status ${isReg ? 'on' : 'off'}" id="togLabel-${r.tracking}">
+                  ${isReg ? 'QDC-REGISTERED' : 'Not Registered'}
+                </span>
+              </div>
+            </div>
+            <div id="cal-section-${r.tracking}">
+              <label class="ctrl-label">Date of Registration (Admin)</label>
+              ${r.adminRegDate
+                ? `<div class="cal-date-locked">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div>
+                  <div class="cal-date-locked-val">${formatAdminDate(r.adminRegDate)}</div>
+                </div>
+                <span class="locked-pill">LOCKED</span>
+              </div>
+              <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="${r.adminRegDate}">`
+                : `<div id="cal-placeholder-${r.tracking}" class="cal-placeholder" style="${isReg ? 'display:none' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.4"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Enable <strong>QDC Registration</strong> above to set a date</span>
+              </div>
+              <div id="calwrap-${r.tracking}" class="cal-wrap" style="${isReg ? '' : 'display:none'}">
+                <div class="cal-header">
+                  <button class="cal-nav" type="button" data-tracking="${r.tracking}" data-dir="-1" onclick="calNav(this.dataset.tracking, parseInt(this.dataset.dir))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <span class="cal-month-label" id="cal-lbl-${r.tracking}"></span>
+                  <button class="cal-nav" type="button" data-tracking="${r.tracking}" data-dir="1" onclick="calNav(this.dataset.tracking, parseInt(this.dataset.dir))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+                <div class="cal-dow">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="cal-days" id="cal-days-${r.tracking}"></div>
+              </div>
+              <input class="cal-hidden" type="text" id="adate-${r.tracking}" value="">`
+              }
+            </div>
+            <button class="save-btn" id="savebtn-${r.tracking}" onclick="saveRecord('${r.tracking}', ${r.row})">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </td>`;
+
+        tbody.appendChild(mainRow);
+        tbody.appendChild(detailRow);
+        if (!r.adminRegDate && isReg) {
+          initCalendar(r.tracking, '');
+        }
+      });
+    }
+
+    // ─── TOGGLE DETAIL ───────────────────────────────────────────
+    function toggleDetail(tracking) {
+      const detailEl = document.getElementById(`detail-${tracking}`);
+      const chevEl = document.getElementById(`chev-${tracking}`);
+      const mainRow = detailEl.previousElementSibling;
+
+      if (expandedRow && expandedRow !== tracking) {
+        const prev = document.getElementById(`detail-${expandedRow}`);
+        const prevChev = document.getElementById(`chev-${expandedRow}`);
+        const prevMain = prev ? prev.previousElementSibling : null;
+        if (prev) prev.classList.remove('show');
+        if (prevChev) prevChev.style.transform = '';
+        if (prevMain) prevMain.classList.remove('expanded');
+        expandedRow = null;
+      }
+
+      if (detailEl.classList.contains('show')) {
+        detailEl.classList.remove('show');
+        chevEl.style.transform = '';
+        mainRow.classList.remove('expanded');
+        expandedRow = null;
+      } else {
+        detailEl.classList.add('show');
+        chevEl.style.transform = 'rotate(90deg)';
+        mainRow.classList.add('expanded');
+        expandedRow = tracking;
+        setTimeout(() => detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+
+    // ─── TOGGLE LABEL ────────────────────────────────────────────
+    function updateToggleLabel(tracking) {
+      const checked = document.getElementById(`tog-${tracking}`).checked;
+      const label = document.getElementById(`togLabel-${tracking}`);
+      label.textContent = checked ? 'QDC-REGISTERED' : 'Not Registered';
+      label.className = `toggle-status ${checked ? 'on' : 'off'}`;
+
+      const calWrap = document.getElementById(`calwrap-${tracking}`);
+      const placeholder = document.getElementById(`cal-placeholder-${tracking}`);
+      if (!calWrap) return;
+
+      if (checked) {
+        placeholder && (placeholder.style.display = 'none');
+        calWrap.style.display = '';
+        if (!calState[tracking]) initCalendar(tracking, '');
+      } else {
+        placeholder && (placeholder.style.display = '');
+        calWrap.style.display = 'none';
+        const hidden = document.getElementById(`adate-${tracking}`);
+        if (hidden) hidden.value = '';
+        if (calState[tracking]) calState[tracking].selected = null;
+        if (calState[tracking]) renderCalendar(tracking);
+      }
+    }
+
+    // ─── SAVE RECORD ─────────────────────────────────────────────
+    async function saveRecord(tracking, rowNum) {
+      if (!SHEET_API_URL) { showToast('No API URL configured', 'error'); return; }
+
+      const provider = document.getElementById(`prov-${tracking}`).value;
+      const checked = document.getElementById(`tog-${tracking}`).checked;
+      const qdcStatus = checked ? 'QDC-REGISTERED' : 'Not Registered';
+      const adminDate = document.getElementById(`adate-${tracking}`).value;
+
+      const btn = document.getElementById(`savebtn-${tracking}`);
+      btn.classList.add('saving');
+      btn.textContent = 'Saving…';
+
+      try {
+        const url = `${SHEET_API_URL}?action=update&secret=QDC-YAKAP-2026&row=${rowNum}`
+          + `&provider=${encodeURIComponent(provider)}`
+          + `&qdcStatus=${encodeURIComponent(qdcStatus)}`
+          + `&adminDate=${encodeURIComponent(adminDate)}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Save failed');
+
+        const rec = allRecords.find(r => r.tracking === tracking);
+        if (rec) { rec.provider = provider; rec.qdcStatus = qdcStatus; rec.adminRegDate = adminDate; }
+        updateStats();
+
+        btn.classList.remove('saving');
+        btn.classList.add('saved');
+        btn.textContent = '✅ Saved!';
+        setTimeout(() => {
+          btn.classList.remove('saved');
+          btn.innerHTML = 'Save Changes';
+        }, 2500);
+
+        showToast('✅ Record updated successfully', 'success');
+        setTimeout(() => loadRecords(), 800);
+      } catch (err) {
+        btn.classList.remove('saving');
+        btn.innerHTML = 'Save Changes';
+        showToast('⚠️ Save failed: ' + err.message, 'error');
+      }
+    }
+
+    // ─── HELPERS ─────────────────────────────────────────────────
+    function formatName(r) {
+      let n = `${r.lastName || ''}, ${r.firstName || ''}`;
+      if (r.middleName) n += ` ${r.middleName}`;
+      if (r.suffix) n += ` ${r.suffix}`;
+      return n.trim() || '—';
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      try { return new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }); }
+      catch { return d; }
+    }
+
+    function renderSkeletons() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = Array.from({ length: 6 }, () => `
+    <tr class="skeleton-row">
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton lg"></div><div class="skeleton xs" style="margin-top:5px"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton md"></div></td>
+      <td><div class="skeleton md"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td><div class="skeleton sm"></div></td>
+      <td></td>
+    </tr>`).join('');
+      document.getElementById('resultCount').textContent = '';
+    }
+
+    function renderEmpty(msg) {
+      document.getElementById('tableBody').innerHTML = `
+    <tr><td colspan="8">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <h3>No Data</h3>
+        <p>${msg}</p>
+        <button class="refresh-btn" style="margin:16px auto 0;display:inline-flex" onclick="document.getElementById('configModal').classList.add('show')">
+        ⚙ Configure API URL
+        </button>
+      </div>
+    </td></tr>`;
+    }
+
+    // ─── COPY PHILHEALTH ID ──────────────────────────────────────
+    function copyPhilHealth(el, value) {
+      if (!value || value === '—') return;
+      navigator.clipboard.writeText(value).then(() => {
+        el.style.color = 'var(--green)';
+        el.style.background = '#dcfce7';
+        el.style.borderColor = 'var(--green)';
+        setTimeout(() => {
+          el.style.color = '';
+          el.style.background = '';
+          el.style.borderColor = '';
+        }, 1800);
+        showToast('PhilHealth ID copied to clipboard', 'success');
+      }).catch(() => {
+        showToast('Could not copy to clipboard', 'error');
+      });
+    }
+
+    // ─── INLINE CALENDAR ─────────────────────────────────────────
+    const calState = {};
+
+    function initCalendar(tracking, lockedDateStr) {
+      let initDate;
+      if (lockedDateStr) {
+        initDate = new Date(lockedDateStr + 'T00:00:00');
+      } else {
+        initDate = new Date();
+      }
+      calState[tracking] = {
+        year: initDate.getFullYear(),
+        month: initDate.getMonth(),
+        selected: lockedDateStr || null,
+        locked: !!lockedDateStr
+      };
+      renderCalendar(tracking);
+    }
+
+    function calNav(tracking, dir) {
+      const s = calState[tracking];
+      if (!s || s.locked) return;
+      s.month += dir;
+      if (s.month > 11) { s.month = 0; s.year++; }
+      if (s.month < 0) { s.month = 11; s.year--; }
+      renderCalendar(tracking);
+    }
+
+    function calSelect(tracking, dateStr) {
+      const s = calState[tracking];
+      if (!s || s.locked) return;
+      s.selected = dateStr;
+      document.getElementById(`adate-${tracking}`).value = dateStr;
+      renderCalendar(tracking);
+    }
+
+    function renderCalendar(tracking) {
+      const s = calState[tracking];
+      if (!s) return;
+
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+
+      document.getElementById(`cal-lbl-${tracking}`).textContent = `${MONTHS[s.month]} ${s.year}`;
+
+      const grid = document.getElementById(`cal-days-${tracking}`);
+      if (!grid) return;
+
+      const today = new Date();
+      const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+
+      const firstDay = new Date(s.year, s.month, 1).getDay();
+      const daysInMonth = new Date(s.year, s.month + 1, 0).getDate();
+      const daysInPrev = new Date(s.year, s.month, 0).getDate();
+
+      let cells = '';
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const d = daysInPrev - i;
+        const ds = toDateStr(s.year, s.month - 1, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = toDateStr(s.year, s.month, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, '');
+      }
+      const total = firstDay + daysInMonth;
+      const remainder = total % 7 === 0 ? 0 : 7 - (total % 7);
+      for (let d = 1; d <= remainder; d++) {
+        const ds = toDateStr(s.year, s.month + 1, d);
+        cells += dayCell(tracking, d, ds, s.selected, todayStr, 'other-month');
+      }
+      grid.innerHTML = cells;
+    }
+
+    function dayCell(tracking, label, ds, selected, todayStr, extraClass) {
+      const classes = ['cal-day', extraClass, ds === selected ? 'selected' : '', ds === todayStr ? 'today' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${classes}" data-tracking="${tracking}" data-date="${ds}" onclick="calSelect(this.dataset.tracking, this.dataset.date)">${label}</button>`;
+    }
+
+    function toDateStr(y, m, d) {
+      const dt = new Date(y, m, d);
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+
+    function formatAdminDate(ds) {
+      if (!ds) return '—';
+      try {
+        if (/T|Z/.test(ds)) {
+          const d = new Date(ds);
+          if (isNaN(d)) return ds;
+          return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+        }
+        return ds;
+      } catch { return ds; }
+    }
+
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    // ─── POLLING FOR NEW REGISTRATIONS ───────────────────────────
+    async function pollNewRecords() {
+      if (!SHEET_API_URL) return;
+      try {
+        const res = await fetch(`${SHEET_API_URL}?action=list&secret=QDC-YAKAP-2026&_=${Date.now()}`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        const incoming = data.records || [];
+
+        if (knownTrackingIds.size === 0 && allRecords.length > 0) {
+          allRecords.forEach(r => knownTrackingIds.add(r.tracking));
+          return;
+        }
+
+        const brandNew = incoming.filter(r => !knownTrackingIds.has(r.tracking));
+        if (brandNew.length === 0) return;
+
+        brandNew.forEach(r => knownTrackingIds.add(r.tracking));
+        allRecords = incoming;
+        updateStats();
+        filterRecords();
+
+        newRegCount += brandNew.length;
+        updateNewBadge(newRegCount);
+
+        const names = brandNew.map(r => `${r.firstName} ${r.lastName}`).join(', ');
+        showToast(`🔔 ${brandNew.length} new registration${brandNew.length > 1 ? 's' : ''}: ${names}`, 'success');
+      } catch (err) {
+        // Silent fail
+      }
+    }
+
+    function updateNewBadge(count) {
+      const base = 'Admin Portal | QualiCheck Diagnostic Clinic — YAKAP';
+      document.title = count > 0 ? `(${count}) ${base}` : base;
+
+      let badge = document.getElementById('newRegBadge');
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.id = 'newRegBadge';
+          badge.style.cssText = `background:#dc2626;color:white;font-size:10px;font-weight:800;padding:1px 6px;border-radius:100px;margin-left:2px;animation:pulse 1.5s ease-in-out infinite;`;
+          document.getElementById('refreshBtn').appendChild(badge);
+        }
+        badge.textContent = count;
+      } else {
+        if (badge) badge.remove();
+      }
+    }
+  </script>
+</body>
+
+</html>
