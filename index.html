@@ -1705,7 +1705,7 @@
         <div class="patient-sub">${r.email || ''}</div>
       </td>
       <td onclick="toggleDetail('${r.tracking}')">${r.age || '—'} / ${r.sex || '—'}</td>
-      <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${r.philhealthId || '—'}</td>
+      <td onclick="toggleDetail('${r.tracking}')" style="font-family:'Courier New',monospace;font-size:12px">${(r.philhealthId || '').replace(/-/g, '') || '—'}</td>
       <td onclick="toggleDetail('${r.tracking}')">${providerBadge}</td>
       <td onclick="toggleDetail('${r.tracking}')">${statusBadge}</td>
       <td onclick="toggleDetail('${r.tracking}')" style="font-size:12px;color:var(--text-muted)">${formatAdminDate(r.adminRegDate)}</td>
@@ -1737,7 +1737,7 @@
               <div class="info-block-header">Registration Details</div>
               <table class="info-table">
                 <tr><td>Tracking #</td><td><span class="info-value mono">${r.tracking || '—'}</span></td></tr>
-                <tr><td>PhilHealth ID</td><td><span class="info-value mono philhealth-copy" title="Click to copy" onclick="copyPhilHealth(this, '${(r.philhealthId || '').replace(/'/g, "\\'")}')" style="cursor:pointer;">${r.philhealthId || '—'}</span></td></tr>
+                <tr><td>PhilHealth ID</td><td><span class="info-value mono philhealth-copy" title="Click to copy" onclick="copyPhilHealth(this, '${(r.philhealthId || '').replace(/-/g, '').replace(/'/g, "\\'")}')" style="cursor:pointer;">${(r.philhealthId || '').replace(/-/g, '') || '—'}</span></td></tr>
                 <tr><td>Submitted At</td><td style="font-size:12px">${r.timestamp ? new Date(r.timestamp).toLocaleString('en-PH') : '—'}</td></tr>
               </table>
             </div>
